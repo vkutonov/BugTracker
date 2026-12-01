@@ -2,7 +2,7 @@ package service
 
 import "context"
 
-func (s *UserSerice) Register(
+func (s *UserService) Register(
 	ctx context.Context,
 	name string,
 	email string,

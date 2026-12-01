@@ -8,7 +8,7 @@ import (
 	"fmt"
 )
 
-func (m *Manager) GenerateRegresToken() (rawToken string, tokenHash string, err error) {
+func (m *Manager) GenerateRefreshToken() (rawToken string, tokenHash string, err error) {
 	b := make([]byte, 32)
 
 	if _, err := rand.Read(b); err != nil {

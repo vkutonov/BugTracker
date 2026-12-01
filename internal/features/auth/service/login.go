@@ -2,7 +2,7 @@ package service
 
 import "context"
 
-func (s *UserSerice) Login(
+func (s *UserService) Login(
 	ctx context.Context,
 	email string,
 	password string,

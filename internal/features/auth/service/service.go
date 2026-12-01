@@ -1,27 +1,31 @@
 package service
 
-import "context"
+import (
+	"context"
+
+	"github.com/vkutonov/BugTracker/internal/core/domain"
+)
 
 type UserRepository interface {
-	Register(ctx context.Context, name, email, password string) (string, error)
-	Login(ctx context.Context, email, password string) (string, error)
+	Register(ctx context.Context, user *domain.User) error
+	FindByEmail(ctx context.Context, email string) (*domain.User, error)
 }
 
-type JwtManager interface {
-	Createtoken(ctx context.Context, userID string) (string, error)
+type TokenIssuer interface {
+	GenerateToken(userID string) (string, error)
 }
 
-type UserSerice struct {
+type UserService struct {
 	userRepository UserRepository
-	jwtManager     JwtManager
+	tokenIssuer    TokenIssuer
 }
 
 func NewUserService(
 	userRepo UserRepository,
-	jwtManager JwtManager,
-) *UserSerice {
-	return &UserSerice{
+	tokenIssuer TokenIssuer,
+) *UserService {
+	return &UserService{
 		userRepository: userRepo,
-		jwtManager:     jwtManager,
+		tokenIssuer:    tokenIssuer,
 	}
 }
