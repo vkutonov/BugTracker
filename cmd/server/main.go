@@ -15,6 +15,10 @@ import (
 	auth_repo "github.com/vkutonov/BugTracker/internal/features/auth/repository"
 	auth_srv "github.com/vkutonov/BugTracker/internal/features/auth/service"
 	auth_transport "github.com/vkutonov/BugTracker/internal/features/auth/transport"
+
+	project_repo "github.com/vkutonov/BugTracker/internal/features/project/repository"
+	project_srv "github.com/vkutonov/BugTracker/internal/features/project/service"
+	project_transport "github.com/vkutonov/BugTracker/internal/features/project/transport"
 )
 
 var Timezone = time.UTC
@@ -47,7 +51,11 @@ func main() {
 	userService := auth_srv.NewUserService(userRepo, jwtManager)
 	authHandler := auth_transport.NewAuthHTTPHandler(userService)
 
-	server.Registerroutes(transport_http.NewHandlers(authHandler))
+	projectRepo := project_repo.NewProjectRepository(pool)
+	projectService := project_srv.NewProjectService(projectRepo)
+	projectHandler := project_transport.NewProjectHttpHandler(projectService)
+
+	server.Registerroutes(transport_http.NewHandlers(authHandler, projectHandler))
 
 	log.Println("HTTP server starting...")
 	if err := server.Start(ctx); err != nil {

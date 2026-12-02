@@ -15,6 +15,11 @@ type Project struct {
 	UpdatedAt   *time.Time
 }
 
+type ProjectWithRole struct {
+	Project
+	Role MembershipRole
+}
+
 func NewProject(
 	code string,
 	name string,
