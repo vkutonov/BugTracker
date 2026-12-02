@@ -7,7 +7,7 @@ import (
 )
 
 type UserRepository interface {
-	Register(ctx context.Context, user *domain.User) error
+	Create(ctx context.Context, user *domain.User) error
 	FindByEmail(ctx context.Context, email string) (*domain.User, error)
 }
 

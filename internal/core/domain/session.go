@@ -10,5 +10,5 @@ type Session struct {
 	id        uuid.UUID
 	tokenHash string
 	userID    uuid.UUID
-	expiresAt time.Duration
+	expiresAt time.Time
 }

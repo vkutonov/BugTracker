@@ -2,13 +2,19 @@ package main
 
 import (
 	"context"
+	"fmt"
+	"log"
 	"os/signal"
 	"syscall"
 	"time"
 
 	"github.com/vkutonov/BugTracker/internal/core/auth"
+	"github.com/vkutonov/BugTracker/internal/core/repository"
 	transport_http "github.com/vkutonov/BugTracker/internal/core/transport/http"
 	"github.com/vkutonov/BugTracker/internal/core/transport/http/middleware"
+	auth_repo "github.com/vkutonov/BugTracker/internal/features/auth/repository"
+	auth_srv "github.com/vkutonov/BugTracker/internal/features/auth/service"
+	auth_transport "github.com/vkutonov/BugTracker/internal/features/auth/transport"
 )
 
 var Timezone = time.UTC
@@ -21,11 +27,29 @@ func main() {
 	)
 	defer cancel()
 
+	pool, err := repository.NewPool(ctx, repository.NewMustConfig())
+	if err != nil {
+		panic(fmt.Errorf("failed to init pool: %w", err))
+	}
+	defer pool.Close()
+	log.Println("Init pgx pool")
+
+	jwtManager := auth.NewManager(auth.NewConfigMust())
+	log.Println("Init JWT Manager")
+
 	server := transport_http.NewHTTPServer(
 		transport_http.NewConfigMust(),
-		middleware.JwtAuthMiddleware(auth.NewManager(auth.NewConfigMust())),
+		middleware.JwtAuthMiddleware(jwtManager),
 	)
+	log.Println("init HTTP server")
 
+	userRepo := auth_repo.NewUserReposiory(pool)
+	userService := auth_srv.NewUserService(userRepo, jwtManager)
+	authHandler := auth_transport.NewAuthHTTPHandler(userService)
+
+	server.Registerroutes(transport_http.NewHandlers(authHandler))
+
+	log.Println("HTTP server starting...")
 	if err := server.Start(ctx); err != nil {
 		panic(err)
 	}
