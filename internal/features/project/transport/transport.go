@@ -9,8 +9,9 @@ import (
 
 type ProjectService interface {
 	CreateProject(ctx context.Context, userID uuid.UUID, code, name string, description *string) (*domain.ProjectWithRole, error)
-
 	ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.ProjectWithRole, error)
+	GetProject(ctx context.Context, projectID uuid.UUID, userID uuid.UUID) (domain.ProjectWithRole, error)
+	Update(ctx context.Context, projectID uuid.UUID, userID uuid.UUID, name, description *string) (domain.ProjectWithRole, error)
 }
 
 type ProjectHTTPHandler struct {

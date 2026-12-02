@@ -10,6 +10,8 @@ import (
 type ProjectRepository interface {
 	CreateProject(ctx context.Context, project *domain.Project, owner *domain.Membership) error
 	ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.ProjectWithRole, error)
+	FindById(ctx context.Context, projectID uuid.UUID, userID uuid.UUID) (domain.ProjectWithRole, error)
+	Update(ctx context.Context, projectID uuid.UUID, userID uuid.UUID, name, description *string) (domain.ProjectWithRole, error)
 }
 
 type ProjectService struct {

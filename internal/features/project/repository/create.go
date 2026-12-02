@@ -46,7 +46,7 @@ func (r *ProjectRepository) CreateProject(
 		}
 
 		queryMember := `
-		INSERT INTO bugtrack.member_ship (id, user_id, project_id, role, joined_at)
+		INSERT INTO bugtracker.member_ship (id, user_id, project_id, role, joined_at)
 		VALUES ($1, $2, $3, $4, $5)
 		`
 

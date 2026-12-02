@@ -4,10 +4,11 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
 func (h *ProjectHTTPHandler) ListMyUser(c *gin.Context) {
-	userID, ok := currentUserID(c)
+	userID, ok := http_request.CurrentUserID(c)
 	if !ok {
 		return
 	}

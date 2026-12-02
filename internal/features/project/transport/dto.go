@@ -22,6 +22,11 @@ type projectResponse struct {
 	CreatedAt   time.Time             `json:"created_at"`
 }
 
+type updateProjectRequest struct {
+	Name        *string `json:"name" binding:"omitempty,min=1,max=100"`
+	Description *string `json:"description" binding:"omitempty,max=1000"`
+}
+
 func toResponse(project domain.ProjectWithRole) projectResponse {
 	return projectResponse{
 		ID:          project.ID,

@@ -6,10 +6,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/vkutonov/BugTracker/internal/core/common"
+	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
 func (h *ProjectHTTPHandler) CreateProject(c *gin.Context) {
-	userID, ok := currentUserID(c)
+	userID, ok := http_request.CurrentUserID(c)
 
 	if !ok {
 		return
