@@ -12,6 +12,6 @@ func NewHandlers(auth *auth_transport.AuthHTTPHandler) Handlers {
 	return Handlers{auth: auth}
 }
 
-func (s *HTTPServer) Registerroutes(h Handlers) {
+func (s *HTTPServer) RegisterRoutes(h Handlers) {
 	h.auth.RegisterRoutes(s.public.Group("/auth"))
 }

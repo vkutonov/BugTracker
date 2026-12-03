@@ -47,7 +47,7 @@ func main() {
 	userService := auth_srv.NewUserService(userRepo, jwtManager)
 	authHandler := auth_transport.NewAuthHTTPHandler(userService)
 
-	server.Registerroutes(transport_http.NewHandlers(authHandler))
+	server.RegisterRoutes(transport_http.NewHandlers(authHandler))
 
 	log.Println("HTTP server starting...")
 	if err := server.Start(ctx); err != nil {
