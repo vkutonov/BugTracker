@@ -19,6 +19,10 @@ import (
 	project_repo "github.com/vkutonov/BugTracker/internal/features/project/repository"
 	project_srv "github.com/vkutonov/BugTracker/internal/features/project/service"
 	project_transport "github.com/vkutonov/BugTracker/internal/features/project/transport"
+
+	join_request_repo "github.com/vkutonov/BugTracker/internal/features/member_ship/repository/join_request"
+	membership_srv "github.com/vkutonov/BugTracker/internal/features/member_ship/service"
+	membership_transport "github.com/vkutonov/BugTracker/internal/features/member_ship/transport"
 )
 
 var Timezone = time.UTC
@@ -55,7 +59,11 @@ func main() {
 	projectService := project_srv.NewProjectService(projectRepo)
 	projectHandler := project_transport.NewProjectHttpHandler(projectService)
 
-	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler))
+	joinRequestRepo := join_request_repo.NewJoinRequestRepository(pool)
+	membershipService := membership_srv.NewJoinRequestService(joinRequestRepo)
+	membershipHandler := membership_transport.NewMembershipHttpHandler(membershipService)
+
+	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler, membershipHandler))
 
 	log.Println("HTTP server starting...")
 	if err := server.Start(ctx); err != nil {

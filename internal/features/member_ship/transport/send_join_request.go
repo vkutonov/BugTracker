@@ -1,0 +1,51 @@
+package transport
+
+import (
+	"errors"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/vkutonov/BugTracker/internal/core/common"
+	"github.com/vkutonov/BugTracker/internal/core/domain"
+	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
+)
+
+func (h *MembershipHttpHandler) SendJoinRequest(c *gin.Context) {
+	userID, ok := http_request.CurrentUserID(c)
+	if !ok {
+		return
+	}
+
+	var req SendJoinRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid code"})
+		return
+	}
+
+	joinRequest, err := h.membershipService.SendRequest(c.Request.Context(), userID, req.Code)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusCreated, SendJoinRequestResponse{
+		ID:        joinRequest.ID.String(),
+		ProjectID: joinRequest.ProjectID.String(),
+		Status:    domain.JoinRequestPending,
+	})
+
+}
+
+func writeError(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, common.ErrProjectNotFound):
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+	case errors.Is(err, common.ErrProjectForbidden):
+		c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+	case errors.Is(err, common.ErrAlreadyProjectMember),
+		errors.Is(err, common.ErrJoinRequestExists):
+		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+	default:
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+	}
+}

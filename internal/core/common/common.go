@@ -3,11 +3,13 @@ package common
 import "errors"
 
 var (
-	ErrUnauthorized      = errors.New("unauthorized")
-	ErrEmailTaken        = errors.New("email already taken")
-	InvalidCredentials   = errors.New("invalid credentials")
-	ErrUserNotFound      = errors.New("user not found")
-	ErrProjectCodeExists = errors.New("project code already exists")
-	ErrProjectNotFound   = errors.New("project not found")
-	ErrProjectForbidden  = errors.New("only the project owner can edit the project")
+	ErrUnauthorized         = errors.New("unauthorized")
+	ErrEmailTaken           = errors.New("email already taken")
+	InvalidCredentials      = errors.New("invalid credentials")
+	ErrUserNotFound         = errors.New("user not found")
+	ErrProjectCodeExists    = errors.New("project code already exists")
+	ErrProjectNotFound      = errors.New("project not found")
+	ErrProjectForbidden     = errors.New("only the project owner can edit the project")
+	ErrJoinRequestExists    = errors.New("join request already exists")
+	ErrAlreadyProjectMember = errors.New("already member in this project")
 )

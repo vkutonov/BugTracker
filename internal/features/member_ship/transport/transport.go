@@ -1,0 +1,20 @@
+package transport
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+	"github.com/vkutonov/BugTracker/internal/core/domain"
+)
+
+type MembershipService interface {
+	SendRequest(ctx context.Context, userID uuid.UUID, code string) (*domain.JoinRequest, error)
+}
+
+type MembershipHttpHandler struct {
+	membershipService MembershipService
+}
+
+func NewMembershipHttpHandler(membershipService MembershipService) *MembershipHttpHandler {
+	return &MembershipHttpHandler{membershipService: membershipService}
+}
