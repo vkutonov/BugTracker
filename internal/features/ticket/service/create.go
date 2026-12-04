@@ -9,11 +9,11 @@ import (
 	"github.com/vkutonov/BugTracker/internal/core/domain"
 )
 
-func (s *TicketService) Create(
+func (s *TicketService) CreateTicket(
 	ctx context.Context,
 	projectID uuid.UUID,
 	authorID uuid.UUID,
-	input domain.CreateTicketInput,
+	input *domain.CreateTicketInput,
 ) (domain.Ticket, error) {
 	title := strings.TrimSpace(input.Title)
 	if title == "" {

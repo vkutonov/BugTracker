@@ -34,8 +34,11 @@ func (r *TicketRepository) Create(
 		var lockedID uuid.UUID
 		err := tx.QueryRow(ctx, query, projectID).Scan(&lockedID)
 
-		if errors.Is(err, pgx.ErrNoRows) {
-			return fmt.Errorf("project %v not found:%w", projectID, err)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return fmt.Errorf("project %v not found:%w", projectID, err)
+			}
+			return fmt.Errorf("lock project:%w", err)
 		}
 
 		query = `

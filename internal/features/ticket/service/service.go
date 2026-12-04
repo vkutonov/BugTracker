@@ -9,11 +9,12 @@ import (
 )
 
 type TicketRepository interface {
-	GetTickets(ctx context.Context, projectID uuid.UUID, filter *string) ([]domain.Ticket, error)
-	TicketDetails(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
+	GetTickets(ctx context.Context, projectID uuid.UUID, filter *string, limit, offset *int) ([]domain.Ticket, error)
+	Details(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
 	Create(ctx context.Context, projectID uuid.UUID, authorID uuid.UUID, ticket *domain.Ticket) (domain.Ticket, error)
 	DeleteTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) error
 	UpdatetTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
+	GetAuthorTicketName(ctx context.Context, authorID uuid.UUID) (string, error)
 }
 
 type GetProject interface {

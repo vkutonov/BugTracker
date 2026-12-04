@@ -8,19 +8,20 @@ import (
 )
 
 type TicketService interface {
-	GetTickets(ctx context.Context, projectID uuid.UUID, filter *string) ([]domain.Ticket, error)
+	GetTickets(ctx context.Context, projectID uuid.UUID, filter *string, limit, offset *int) ([]domain.Ticket, error)
 	TicketDetails(ctx context.Context, ticketID uuid.UUID, projectID uuid.UUID) (domain.Ticket, error)
-	CreateTicket(ctx context.Context, projectID uuid.UUID, authorID uuid.UUID, input ) (domain.Ticket, error)
+	CreateTicket(ctx context.Context, projectID uuid.UUID, authorID uuid.UUID, ticket *domain.CreateTicketInput) (domain.Ticket, error)
 	DeleteTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) error
 	UpdatetTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
+	GetAuthorTicketName(ctx context.Context, authorID uuid.UUID) (string, error)
 }
 
-type TicketHTTPHacnler struct {
+type TicketHTTPHandler struct {
 	ticketService TicketService
 }
 
-func NewTicketHTTPHandler(tckSrv TicketService) *TicketHTTPHacnler {
-	return &TicketHTTPHacnler{
+func NewTicketHTTPHandler(tckSrv TicketService) *TicketHTTPHandler {
+	return &TicketHTTPHandler{
 		ticketService: tckSrv,
 	}
 }

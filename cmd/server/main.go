@@ -12,13 +12,18 @@ import (
 	"github.com/vkutonov/BugTracker/internal/core/repository"
 	transport_http "github.com/vkutonov/BugTracker/internal/core/transport/http"
 	"github.com/vkutonov/BugTracker/internal/core/transport/http/middleware"
-	auth_repo "github.com/vkutonov/BugTracker/internal/features/auth/repository"
-	auth_srv "github.com/vkutonov/BugTracker/internal/features/auth/service"
-	auth_transport "github.com/vkutonov/BugTracker/internal/features/auth/transport"
+
+	auth_repo "github.com/vkutonov/BugTracker/internal/features/user/repository"
+	auth_srv "github.com/vkutonov/BugTracker/internal/features/user/service"
+	auth_transport "github.com/vkutonov/BugTracker/internal/features/user/transport"
 
 	project_repo "github.com/vkutonov/BugTracker/internal/features/project/repository"
 	project_srv "github.com/vkutonov/BugTracker/internal/features/project/service"
 	project_transport "github.com/vkutonov/BugTracker/internal/features/project/transport"
+
+	ticket_repo "github.com/vkutonov/BugTracker/internal/features/ticket/repository"
+	ticket_srv "github.com/vkutonov/BugTracker/internal/features/ticket/service"
+	ticket_transport "github.com/vkutonov/BugTracker/internal/features/ticket/transport"
 )
 
 var Timezone = time.UTC
@@ -55,7 +60,11 @@ func main() {
 	projectService := project_srv.NewProjectService(projectRepo)
 	projectHandler := project_transport.NewProjectHttpHandler(projectService)
 
-	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler))
+	ticketRepo := ticket_repo.NewTicketRepository(pool)
+	ticketSrv := ticket_srv.NewTicketService(ticketRepo, projectService)
+	ticketHandler := ticket_transport.NewTicketHTTPHandler(ticketSrv)
+
+	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler, ticketHandler))
 
 	log.Println("HTTP server starting...")
 	if err := server.Start(ctx); err != nil {

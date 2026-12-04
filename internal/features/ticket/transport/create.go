@@ -11,7 +11,7 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
-func (h *TicketHTTPHacnler) Create(c *gin.Context) {
+func (h *TicketHTTPHandler) Create(c *gin.Context) {
 	authorId, ok := http_request.CurrentUserID(c)
 	if !ok {
 		return
@@ -23,10 +23,11 @@ func (h *TicketHTTPHacnler) Create(c *gin.Context) {
 		return
 	}
 
-	var req CreateTicketRequest
+	var req TicketRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid ticket data"})
+		return
 	}
 
 	input := domain.NewCreateTicketInput(
@@ -36,24 +37,27 @@ func (h *TicketHTTPHacnler) Create(c *gin.Context) {
 		req.Priority,
 	)
 
+	authorName, err := h.ticketService.GetAuthorTicketName(c.Request.Context(), authorId)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal error"})
+		return
+	}
+
 	ticket, err := h.ticketService.CreateTicket(c.Request.Context(), projectID, authorId, input)
 
 	switch {
 	case errors.Is(err, common.ErrInvalidticketInput):
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid ticket data"})
+		return
 	case errors.Is(err, common.ErrProjectNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "project not found"})
+		return
 	case err != nil:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		return
 	default:
-		c.JSON(http.StatusCreated, gin.H{
-			"number":      ticket.Number,
-			"title":       ticket.Title,
-			"description": ticket.Description,
-			"steps":       ticket.Steps,
-			"priority":    ticket.Priority,
-			"status":      ticket.Status,
-			"created_at":  ticket.CreatedAt,
-		})
+		author := AuthorResponse{ID: authorId, Name: authorName}
+		response := DomainToDTO(author, ticket)
+		c.JSON(http.StatusCreated, response)
 	}
 }
