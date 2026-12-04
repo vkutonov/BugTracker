@@ -1,0 +1,1 @@
+DROP INDEX bugtracker.join_request_one_pending_per_user_project
