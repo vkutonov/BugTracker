@@ -1,0 +1,33 @@
+package service
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+
+	"github.com/vkutonov/BugTracker/internal/core/domain"
+)
+
+type TicketRepository interface {
+	GetTickets(ctx context.Context, projectID uuid.UUID, filter *string) ([]domain.Ticket, error)
+	TicketDetails(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
+	Create(ctx context.Context, projectID uuid.UUID, authorID uuid.UUID, ticket *domain.Ticket) (domain.Ticket, error)
+	DeleteTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) error
+	UpdatetTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
+}
+
+type GetProject interface {
+	GetProject(ctx context.Context, projectID uuid.UUID, authorID uuid.UUID) (domain.ProjectWithRole, error)
+}
+
+type TicketService struct {
+	ticketRepository TicketRepository
+	getProject       GetProject
+}
+
+func NewTicketService(tckRepo TicketRepository, getProject GetProject) *TicketService {
+	return &TicketService{
+		ticketRepository: tckRepo,
+		getProject:       getProject,
+	}
+}
