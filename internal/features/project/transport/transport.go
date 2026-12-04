@@ -12,6 +12,7 @@ type ProjectService interface {
 	ListByUser(ctx context.Context, userID uuid.UUID) ([]domain.ProjectWithRole, error)
 	GetProject(ctx context.Context, projectID uuid.UUID, userID uuid.UUID) (domain.ProjectWithRole, error)
 	Update(ctx context.Context, projectID uuid.UUID, userID uuid.UUID, name, description *string) (domain.ProjectWithRole, error)
+	Delete(ctx context.Context, projectID uuid.UUID, userID uuid.UUID) error
 }
 
 type ProjectHTTPHandler struct {
