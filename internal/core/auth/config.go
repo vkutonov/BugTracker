@@ -7,14 +7,14 @@ import (
 	"github.com/kelseyhightower/envconfig"
 )
 
-type Congfig struct {
+type Config struct {
 	Secret     string        `envconfig:"SECRET" required:"true"`
 	AccessTTL  time.Duration `envconfig:"ACCESS_TTL" default:"15m"`
 	RegreshTTL time.Duration `envconfig:"REFRESH_TTL" default:"720h"`
 }
 
-func NewConfig() (Congfig, error) {
-	var config Congfig
+func NewConfig() (Config, error) {
+	var config Config
 
 	if err := envconfig.Process("JWT", &config); err != nil {
 		return config, fmt.Errorf("process envconfig process: %w", err)
@@ -23,7 +23,7 @@ func NewConfig() (Congfig, error) {
 	return config, nil
 }
 
-func NewConfigMust() Congfig {
+func NewConfigMust() Config {
 	config, err := NewConfig()
 	if err != nil {
 		err = fmt.Errorf("failed to get config:%w", err)

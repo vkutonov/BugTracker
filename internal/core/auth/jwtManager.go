@@ -7,7 +7,7 @@ import (
 )
 
 type Claims struct {
-	UserID   string `json:"user_id"`
+	UserID string `json:"user_id"`
 	jwt.RegisteredClaims
 }
 
@@ -17,7 +17,7 @@ type Manager struct {
 	refreshTLL time.Duration
 }
 
-func NewManager(cfg Congfig) *Manager {
+func NewManager(cfg Config) *Manager {
 	return &Manager{
 		secret:     []byte(cfg.Secret),
 		accessTTL:  cfg.AccessTTL,
