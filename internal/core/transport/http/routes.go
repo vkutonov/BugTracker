@@ -17,7 +17,7 @@ func NewHandlers(
 	return Handlers{auth: auth, project: project}
 }
 
-func (s *HTTPServer) Registerroutes(h Handlers) {
+func (s *HTTPServer) RegisterRoutes(h Handlers) {
 	h.auth.RegisterRoutes(s.public.Group("/auth"))
 	h.project.RegisterRoutes(s.protected.Group("/projects"))
 }

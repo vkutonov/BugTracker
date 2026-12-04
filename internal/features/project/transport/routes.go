@@ -7,4 +7,5 @@ func (h *ProjectHTTPHandler) RegisterRoutes(g *gin.RouterGroup) {
 	g.GET("", h.ListMyUser)
 	g.GET("/:id", h.GetProject)
 	g.PATCH("/:id", h.Update)
+	g.DELETE("/:id", h.Delete)
 }

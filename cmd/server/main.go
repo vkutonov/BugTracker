@@ -55,7 +55,7 @@ func main() {
 	projectService := project_srv.NewProjectService(projectRepo)
 	projectHandler := project_transport.NewProjectHttpHandler(projectService)
 
-	server.Registerroutes(transport_http.NewHandlers(authHandler, projectHandler))
+	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler))
 
 	log.Println("HTTP server starting...")
 	if err := server.Start(ctx); err != nil {
