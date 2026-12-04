@@ -16,6 +16,17 @@ type JoinRequest struct {
 	DecidedByID *uuid.UUID
 }
 
+type JoinRequestWithProject struct {
+	JoinRequest
+	ProjectCode string
+	ProjectName string
+}
+
+type JoinRequestWithApplicant struct {
+	JoinRequest
+	ApplicantName string
+}
+
 type JoinRequestStatus string
 
 const (

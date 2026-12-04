@@ -21,6 +21,7 @@ import (
 	project_transport "github.com/vkutonov/BugTracker/internal/features/project/transport"
 
 	join_request_repo "github.com/vkutonov/BugTracker/internal/features/member_ship/repository/join_request"
+	membership_repo "github.com/vkutonov/BugTracker/internal/features/member_ship/repository/member_ship"
 	membership_srv "github.com/vkutonov/BugTracker/internal/features/member_ship/service"
 	membership_transport "github.com/vkutonov/BugTracker/internal/features/member_ship/transport"
 )
@@ -60,7 +61,8 @@ func main() {
 	projectHandler := project_transport.NewProjectHttpHandler(projectService)
 
 	joinRequestRepo := join_request_repo.NewJoinRequestRepository(pool)
-	membershipService := membership_srv.NewJoinRequestService(joinRequestRepo)
+	membershipRepo := membership_repo.NewMembershipRepository(pool)
+	membershipService := membership_srv.NewJoinRequestService(joinRequestRepo, membershipRepo)
 	membershipHandler := membership_transport.NewMembershipHttpHandler(membershipService)
 
 	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler, membershipHandler))
