@@ -11,5 +11,5 @@ func (s *JoinRequestService) ListMyRequests(
 	ctx context.Context,
 	userID uuid.UUID,
 ) ([]domain.JoinRequestWithProject, error) {
-	return s.joinRequestRepo.ListPendingByUser(ctx, userID)
+	return s.joinRequestRepository.ListPendingByUser(ctx, userID)
 }

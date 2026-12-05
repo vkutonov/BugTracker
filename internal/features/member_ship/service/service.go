@@ -11,6 +11,7 @@ type JoinRequestRepository interface {
 	CreateJoinRequest(ctx context.Context, joinRequest *domain.JoinRequest, code string) error
 	ListPendingByUser(ctx context.Context, userID uuid.UUID) ([]domain.JoinRequestWithProject, error)
 	ListPendingByProject(ctx context.Context, projectID uuid.UUID) ([]domain.JoinRequestWithApplicant, error)
+	ResolvePending(ctx context.Context, requestID, actorID uuid.UUID, status domain.JoinRequestStatus, role domain.MembershipRole) (*domain.Membership, error)
 }
 
 type MembershipRepository interface {
@@ -18,16 +19,16 @@ type MembershipRepository interface {
 }
 
 type JoinRequestService struct {
-	joinRequestRepo      JoinRequestRepository
-	membershipRepository MembershipRepository
+	joinRequestRepository JoinRequestRepository
+	membershipRepository  MembershipRepository
 }
 
 func NewJoinRequestService(
-	joinRequestRepo JoinRequestRepository,
+	joinRequestRepository JoinRequestRepository,
 	membershipRepository MembershipRepository,
 ) *JoinRequestService {
 	return &JoinRequestService{
-		joinRequestRepo:      joinRequestRepo,
-		membershipRepository: membershipRepository,
+		joinRequestRepository: joinRequestRepository,
+		membershipRepository:  membershipRepository,
 	}
 }

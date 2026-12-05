@@ -38,12 +38,15 @@ func (h *MembershipHttpHandler) SendJoinRequest(c *gin.Context) {
 
 func writeError(c *gin.Context, err error) {
 	switch {
-	case errors.Is(err, common.ErrProjectNotFound):
+	case errors.Is(err, common.ErrProjectNotFound),
+		errors.Is(err, common.ErrJoinRequestNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
-	case errors.Is(err, common.ErrProjectForbidden):
+	case errors.Is(err, common.ErrProjectForbidden),
+		errors.Is(err, common.ErrInvalidMembershipRole):
 		c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
 	case errors.Is(err, common.ErrAlreadyProjectMember),
-		errors.Is(err, common.ErrJoinRequestExists):
+		errors.Is(err, common.ErrJoinRequestExists),
+		errors.Is(err, common.ErrJoinRequestNotPending):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})

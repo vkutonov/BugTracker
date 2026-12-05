@@ -32,3 +32,7 @@ type PendingJoinRequestResponse struct {
 	Status        domain.JoinRequestStatus `json:"status"`
 	CreatedAt     time.Time                `json:"created_at"`
 }
+
+type JoinRequestRole struct {
+	Role domain.MembershipRole `json:"role" binding:"required,max=100"`
+}

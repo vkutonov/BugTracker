@@ -13,7 +13,7 @@ func (s *JoinRequestService) SendRequest(ctx context.Context, userID uuid.UUID, 
 
 	joinRequest := domain.NewJoinRequest(userID, uuid.Nil, domain.JoinRequestPending, nil, nil)
 
-	err := s.joinRequestRepo.CreateJoinRequest(ctx, joinRequest, code)
+	err := s.joinRequestRepository.CreateJoinRequest(ctx, joinRequest, code)
 	if err != nil {
 		return &domain.JoinRequest{}, err
 	}

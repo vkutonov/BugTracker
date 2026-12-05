@@ -21,5 +21,5 @@ func (s *JoinRequestService) ListPendingRequests(
 		return nil, common.ErrProjectForbidden
 	}
 
-	return s.joinRequestRepo.ListPendingByProject(ctx, projectID)
+	return s.joinRequestRepository.ListPendingByProject(ctx, projectID)
 }
