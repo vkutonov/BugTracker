@@ -66,8 +66,8 @@ func (h *MembershipHttpHandler) ApproveRequest(c *gin.Context) {
 
 }
 
-func joinRequestIDs(c *gin.Context) (requestID, UserID uuid.UUID, ok bool) {
-	userID, ok := http_request.CurrentUserID(c)
+func joinRequestIDs(c *gin.Context) (requestID, userID uuid.UUID, ok bool) {
+	userID, ok = http_request.CurrentUserID(c)
 	if !ok {
 		return uuid.Nil, uuid.Nil, false
 	}

@@ -16,6 +16,8 @@ type JoinRequestRepository interface {
 
 type MembershipRepository interface {
 	RoleInProject(ctx context.Context, userID, projectID uuid.UUID) (domain.MembershipRole, error)
+	ChangeMember(ctx context.Context, memberID, actorID uuid.UUID, newRole *domain.MembershipRole) (domain.MembershipWithName, error)
+	ListByProject(ctx context.Context, projectID uuid.UUID) ([]domain.MembershipWithName, error)
 }
 
 type JoinRequestService struct {

@@ -14,6 +14,11 @@ type Membership struct {
 	JoinedAt  time.Time
 }
 
+type MembershipWithName struct {
+	Membership
+	Name string
+}
+
 type MembershipRole string
 
 const (

@@ -36,3 +36,19 @@ type PendingJoinRequestResponse struct {
 type JoinRequestRole struct {
 	Role domain.MembershipRole `json:"role" binding:"required,max=100"`
 }
+
+type MemberResponse struct {
+	ID     string `json:"id"`
+	UserID string `json:"user_id"`
+	Name   string `json:"name"`
+	Role   string `json:"role"`
+}
+
+func toMemberResponse(member domain.MembershipWithName) MemberResponse {
+	return MemberResponse{
+		ID:     member.ID.String(),
+		UserID: member.UserID.String(),
+		Name:   member.Name,
+		Role:   string(member.Role),
+	}
+}

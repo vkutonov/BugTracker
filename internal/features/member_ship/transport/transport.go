@@ -14,6 +14,9 @@ type MembershipService interface {
 	ApproveRequest(ctx context.Context, requestID, userID uuid.UUID, role domain.MembershipRole) (*domain.Membership, error)
 	CancelRequest(ctx context.Context, requestID, userID uuid.UUID) error
 	RejectRequest(ctx context.Context, requestID, userID uuid.UUID) error
+	ListMembers(ctx context.Context, projectID, userID uuid.UUID) ([]domain.MembershipWithName, error)
+	RemoveMember(ctx context.Context, memberID, userID uuid.UUID) error
+	ChangeMemberRole(ctx context.Context, memberID, actorID uuid.UUID, role domain.MembershipRole) (domain.MembershipWithName, error)
 }
 
 type MembershipHttpHandler struct {
