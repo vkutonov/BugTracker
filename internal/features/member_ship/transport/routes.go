@@ -3,15 +3,18 @@ package transport
 import "github.com/gin-gonic/gin"
 
 func (h *MembershipHttpHandler) RegisterRoutes(g *gin.RouterGroup) {
-	g.POST("", h.SendJoinRequest)
-	g.GET("/mine", h.ListMyRequests)
-	g.GET("/:id", h.ListPendingRequests)
-	g.DELETE("/:id", h.CancelRequest)
-	g.POST("/:id/reject", h.RejectRequest)
-	g.POST("/:id/approve", h.ApproveRequest)
+	requests := g.Group("/join-requests")
+	requests.POST("", h.SendJoinRequest)
+	requests.GET("/mine", h.ListMyRequests)
+	requests.DELETE("/:id", h.CancelRequest)
+	requests.POST("/:id/reject", h.RejectRequest)
+	requests.POST("/:id/approve", h.ApproveRequest)
 
-	g.GET("/:id/join-requests", h.ListPendingRequests)
-	g.GET("/:id/members", h.ListMembers)
-	g.PATCH("/members/:id", h.ChangeMemberRole)
-	g.DELETE("/members/:id", h.RemoveMember)
+	projects := g.Group("/projects/:id")
+	projects.GET("/join-requests", h.ListPendingRequests)
+	projects.GET("/members", h.ListMembers)
+
+	members := g.Group("/members")
+	members.PATCH("/:id", h.ChangeMemberRole)
+	members.DELETE("/:id", h.RemoveMember)
 }

@@ -23,5 +23,5 @@ func NewHandlers(
 func (s *HTTPServer) RegisterRoutes(h Handlers) {
 	h.auth.RegisterRoutes(s.public.Group("/auth"))
 	h.project.RegisterRoutes(s.protected.Group("/projects"))
-	h.membership.RegisterRoutes(s.protected.Group("/join-requests"))
+	h.membership.RegisterRoutes(s.protected)
 }
