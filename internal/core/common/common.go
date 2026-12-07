@@ -17,4 +17,7 @@ var (
 	ErrJoinRequestNotPending    = errors.New("join request is no longer pending")
 	ErrMembershipNotFound       = errors.New("membership not found")
 	ErrOwnerMembershipProtected = errors.New("the owner membership cannot be changed or removed")
+	ErrInvalidticketInput       = errors.New("Invalid tocket input")
+	ErrticketWriteForbidden     = errors.New("dont enought rule")
+	ErrticketNotFound           = errors.New("ticket not found")
 )

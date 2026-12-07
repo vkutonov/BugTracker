@@ -8,6 +8,9 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+	_ "github.com/vkutonov/BugTracker/docs"
 )
 
 type HTTPServer struct {
@@ -20,6 +23,8 @@ type HTTPServer struct {
 func NewHTTPServer(cfg Config, middlewares ...gin.HandlerFunc) *HTTPServer {
 	gin.SetMode(cfg.Mode)
 	r := gin.New()
+
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	r.Use(
 		gin.Logger(),

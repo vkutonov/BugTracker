@@ -40,8 +40,6 @@ const (
 
 func NewTicket(
 	projectID uuid.UUID,
-	version int64,
-	number int,
 	title string,
 	description string,
 	steps string,
@@ -50,9 +48,7 @@ func NewTicket(
 ) *Ticket {
 	return &Ticket{
 		ID:          uuid.New(),
-		Version:     version,
 		ProjectID:   projectID,
-		Number:      number,
 		Title:       title,
 		Description: description,
 		Steps:       steps,
@@ -64,4 +60,25 @@ func NewTicket(
 
 func (t *Ticket) ChangeTicketStatus(status TicketStatus) {
 	t.Status = status
+}
+
+type CreateTicketInput struct {
+	Title       string
+	Description string
+	Steps       string
+	Priority    TicketPriority
+}
+
+func NewCreateTicketInput(
+	title string,
+	desc string,
+	steps string,
+	priority TicketPriority,
+) *CreateTicketInput {
+	return &CreateTicketInput{
+		Title:       title,
+		Description: desc,
+		Steps:       steps,
+		Priority:    priority,
+	}
 }

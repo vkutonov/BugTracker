@@ -2,7 +2,7 @@ CREATE TABLE if NOT EXISTS bugtracker.ticket (
     id UUID PRIMARY KEY,
     version BIGINT DEFAULT 1 NOT NULL,
     project_id UUID REFERENCES bugtracker.project(id) NOT NULL,
-    number BIGINt NOT NULL,
+    number BIGINT NOT NULL,
     title VARCHAR(200) NOT NULL,
     description VARCHAR(5000) NOT NULL,
     priority VARCHAR(6) NOT NULL CHECK (priority IN ('Low', 'Medium', 'High')),
