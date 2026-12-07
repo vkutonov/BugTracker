@@ -10,6 +10,17 @@ import (
 	http_req "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Получить тикет
+// @Tags Tickets
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID проекта"
+// @Param ticketID path string true "UUID тикета"
+// @Success 200 {object} TicketResponse
+// @Failure 400 {object} map[string]string "Неккоректный запрос"
+// @Failure 401 {object} map[string]string "необходимо авторизироваться"
+// @Failure 404 {object} map[string]string "Проект или Тикет не найден"
+// @Router /projects/{id}/tickets/{ticketID} [get]
 func (h *TicketHTTPHandler) Details(c *gin.Context) {
 	projectID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -31,7 +42,7 @@ func (h *TicketHTTPHandler) Details(c *gin.Context) {
 	ticket, err := h.ticketService.TicketDetails(c.Request.Context(), ticketID, projectID, userID)
 	switch {
 	case errors.Is(err, common.ErrProjectNotFound):
-		c.JSON(http.StatusFound, gin.H{"error": "project not found"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "project not found"})
 		return
 	case errors.Is(err, common.ErrticketNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "ticket not found"})

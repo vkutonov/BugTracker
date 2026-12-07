@@ -1,0 +1,181 @@
+definitions:
+  domain.TicketPriority:
+    enum:
+    - Low
+    - Medium
+    - High
+    type: string
+    x-enum-varnames:
+    - Low
+    - Medium
+    - High
+  domain.TicketStatus:
+    enum:
+    - Open
+    - InProgress
+    - InReview
+    - Resolved
+    type: string
+    x-enum-varnames:
+    - Open
+    - InProgress
+    - InReview
+    - Resolved
+  transport.AuthorResponse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  transport.TicketRequest:
+    properties:
+      description:
+        maxLength: 5000
+        type: string
+      priority:
+        $ref: '#/definitions/domain.TicketPriority'
+      steps:
+        maxLength: 5000
+        type: string
+      title:
+        maxLength: 200
+        type: string
+    required:
+    - priority
+    - title
+    type: object
+  transport.TicketResponse:
+    properties:
+      assigned_id:
+        type: string
+      author:
+        $ref: '#/definitions/transport.AuthorResponse'
+      created_at:
+        type: string
+      deadline:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      number:
+        type: integer
+      planning_basis:
+        type: string
+      priority:
+        $ref: '#/definitions/domain.TicketPriority'
+      project_id:
+        type: string
+      status:
+        $ref: '#/definitions/domain.TicketStatus'
+      steps:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+      version:
+        type: integer
+    type: object
+info:
+  contact: {}
+  title: BugTracker API
+  version: "1.0"
+paths:
+  /projects/{id}/tickets:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID проекта
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Данные тикета
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transport.TicketRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/transport.TicketResponse'
+        "400":
+          description: Неккоректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Проект не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Создать тикет
+      tags:
+      - Tickets
+  /projects/{id}/tickets/{ticketID}:
+    get:
+      parameters:
+      - description: UUID проекта
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transport.TicketResponse'
+        "400":
+          description: Неккоректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: необходимо авторизироваться
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Проект или Тикет не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Получить тикет
+      tags:
+      - Tickets
+securityDefinitions:
+  BearerAuth:
+    description: Введите Bearer <токен>
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

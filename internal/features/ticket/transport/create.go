@@ -11,6 +11,18 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Создать тикет
+// @Tags Tickets
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID проекта"
+// @Param body body TicketRequest true "Данные тикета"
+// @Success 201 {object} TicketResponse
+// @Failure 400 {object} map[string]string "Неккоректный запрос"
+// @Failure 403 {object} map[string]string "Недостаточно прав"
+// @Failure 404 {object} map[string]string "Проект не найден"
+// @Router /projects/{id}/tickets [post]
 func (h *TicketHTTPHandler) Create(c *gin.Context) {
 	authorId, ok := http_request.CurrentUserID(c)
 	if !ok {

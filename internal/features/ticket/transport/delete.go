@@ -10,6 +10,20 @@ import (
 	http_req "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Удалить тикет
+// @Tags Tickets
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID проекта"
+// @Param ticketID path string true "UUID тикета"
+// @Success 204 "Тикет удалён"
+// @Failure 400 {object} map[string]string "Неккоректный UUID"
+// @Failure 401 "Требуется автороизация"
+// @Failure 403 {object} map[string]string "Удалять могу только владелец и тестировшик"
+// @Failure 404 {object} map[string]string "Проект или тикет не найден"
+// @Failure 500 {object} map[string]string "Внутрення ошибка сервера"
+// @Router /projects/{id}/tickets/{ticketID} [delete]
+
 func (h *TicketHTTPHandler) DeleteTicket(c *gin.Context) {
 	projectID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -42,6 +56,4 @@ func (h *TicketHTTPHandler) DeleteTicket(c *gin.Context) {
 	default:
 		c.Status(http.StatusNoContent)
 	}
-
-	c.JSON(http.StatusNoContent, http.NoBody)
 }

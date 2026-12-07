@@ -2,9 +2,11 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/vkutonov/BugTracker/internal/core/common"
 	"github.com/vkutonov/BugTracker/internal/core/domain"
 )
 
@@ -33,5 +35,10 @@ func (r *TicketRepository) Details(
 		return domain.Ticket{}, err
 	}
 
-	return pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[domain.Ticket])
+	ticket, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[domain.Ticket])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Ticket{}, common.ErrticketNotFound
+	}
+
+	return ticket, err
 }
