@@ -52,6 +52,8 @@ func (h *TicketHTTPHandler) Create(c *gin.Context) {
 	case errors.Is(err, common.ErrProjectNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "project not found"})
 		return
+	case errors.Is(err, common.ErrticketWriteForbidden):
+		c.JSON(http.StatusForbidden, gin.H{"error": "ticket creation forbidden"})
 	case err != nil:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		return

@@ -26,7 +26,8 @@ func (s *TicketService) CreateTicket(
 		return domain.Ticket{}, common.ErrInvalidticketInput
 	}
 
-	if _, err := s.getProject.GetProject(ctx, projectID, authorID); err != nil {
+	err := s.checkTicketWriteAccess(ctx, projectID, authorID)
+	if err != nil {
 		return domain.Ticket{}, err
 	}
 
