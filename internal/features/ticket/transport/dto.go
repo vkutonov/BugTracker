@@ -26,7 +26,7 @@ func NewAuthorResponse(id uuid.UUID, name string) *AuthorResponse {
 	}
 }
 
-type TicketResponse struct {
+type TicketDetailResponse struct {
 	ID            uuid.UUID             `json:"id"`
 	Version       int64                 `json:"version"`
 	ProjectID     uuid.UUID             `json:"project_id"`
@@ -43,9 +43,20 @@ type TicketResponse struct {
 	CreatedAt     time.Time             `json:"created_at"`
 	UpdatedAt     *time.Time            `json:"updated_at"`
 }
+type GetTicketsResponse struct {
+	Number     int                   `json:"number"`
+	Title      string                `json:"title"`
+	Priority   domain.TicketPriority `json:"priority"`
+	Status     domain.TicketStatus   `json:"status"`
+	AssignedID *uuid.UUID            `json:"assignee,omitempty"`
+	Author     AuthorResponse        `json:"author"`
+	Deadline   time.Time             `json:"deadline,omitempty"`
+}
 
-func DomainToDTO(author AuthorResponse, ticket domain.Ticket) *TicketResponse {
-	return &TicketResponse{
+
+
+func DomainToDTO(author AuthorResponse, ticket domain.Ticket) *TicketDetailResponse {
+	return &TicketDetailResponse{
 		ID:            ticket.ID,
 		Version:       ticket.Version,
 		ProjectID:     ticket.ProjectID,

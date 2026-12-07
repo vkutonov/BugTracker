@@ -10,6 +10,7 @@ import (
 func (r *TicketRepository) GetTickets(
 	ctx context.Context,
 	projectID uuid.UUID,
-	filter *string,
+	priority domain.TicketPriority,
+	assigneeID uuid.UUID,
 	limit, offset *int,
 ) ([]domain.Ticket, error)

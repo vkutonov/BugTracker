@@ -8,7 +8,7 @@ import (
 )
 
 type TicketService interface {
-	GetTickets(ctx context.Context, projectID uuid.UUID, filter *string, limit, offset *int) ([]domain.Ticket, error)
+	GetTickets(ctx context.Context, projectID uuid.UUID, userID uuid.UUID, priority, assignee *string) ([]domain.Ticket, error)
 	TicketDetails(ctx context.Context, ticketID uuid.UUID, projectID uuid.UUID, userID uuid.UUID) (domain.Ticket, error)
 	CreateTicket(ctx context.Context, projectID uuid.UUID, authorID uuid.UUID, ticket *domain.CreateTicketInput) (domain.Ticket, error)
 	DeleteTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID, userID uuid.UUID) error
