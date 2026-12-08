@@ -19,5 +19,5 @@ func (s *TicketService) GetTickets(
 		return []domain.Ticket{}, err
 	}
 
-	return s.ticketRepository.GetTickets(ctx, projectID, (*domain.TicketPriority)(priority))
+	return s.ticketRepository.GetTickets(ctx, projectID,)
 }

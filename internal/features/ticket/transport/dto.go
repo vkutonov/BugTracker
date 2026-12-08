@@ -44,6 +44,7 @@ type TicketDetailResponse struct {
 	UpdatedAt     *time.Time            `json:"updated_at"`
 }
 type GetTicketsResponse struct {
+	ID         uuid.UUID             `json:"id"`
 	Number     int                   `json:"number"`
 	Title      string                `json:"title"`
 	Priority   domain.TicketPriority `json:"priority"`
@@ -52,8 +53,6 @@ type GetTicketsResponse struct {
 	Author     AuthorResponse        `json:"author"`
 	Deadline   time.Time             `json:"deadline,omitempty"`
 }
-
-
 
 func DomainToDTO(author AuthorResponse, ticket domain.Ticket) *TicketDetailResponse {
 	return &TicketDetailResponse{

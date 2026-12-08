@@ -82,16 +82,3 @@ func NewCreateTicketInput(
 		Priority:    priority,
 	}
 }
-
-type TicketListItem struct {
-	ID          uuid.UUID
-	Number      int
-	Title       string
-	Priority    TicketPriority
-	Status      TicketStatus
-	AssignedID  *uuid.UUID
-	AssigneName *string
-	AuthorID    uuid.UUID
-	AuthorName  string
-	Deadline    *string
-}
