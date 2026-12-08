@@ -80,7 +80,7 @@ func main() {
 	ticketSrv := ticket_srv.NewTicketService(ticketRepo, projectService)
 	ticketHandler := ticket_transport.NewTicketHTTPHandler(ticketSrv)
 
-	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler, ticketHandler, membershipHandler))
+	server.RegisterRoutes(transport_http.NewHandlers(authHandler, projectHandler, membershipHandler, ticketHandler))
 
 	log.Println("HTTP server starting...")
 	if err := server.Start(ctx); err != nil {

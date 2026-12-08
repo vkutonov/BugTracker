@@ -82,3 +82,9 @@ func NewCreateTicketInput(
 		Priority:    priority,
 	}
 }
+
+type TicketWithPeople struct {
+	Ticket
+	AuthorName   string
+	AssigneeName *string
+}

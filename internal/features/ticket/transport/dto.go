@@ -14,13 +14,13 @@ type TicketRequest struct {
 	Priority    domain.TicketPriority `json:"priority" binding:"required"`
 }
 
-type AuthorResponse struct {
+type UserResponse struct {
 	ID   uuid.UUID `json:"id"`
 	Name string    `json:"name"`
 }
 
-func NewAuthorResponse(id uuid.UUID, name string) *AuthorResponse {
-	return &AuthorResponse{
+func NewAuthorResponse(id uuid.UUID, name string) *UserResponse {
+	return &UserResponse{
 		ID:   id,
 		Name: name,
 	}
@@ -30,7 +30,7 @@ type TicketDetailResponse struct {
 	ID            uuid.UUID             `json:"id"`
 	Version       int64                 `json:"version"`
 	ProjectID     uuid.UUID             `json:"project_id"`
-	Author        AuthorResponse        `json:"author"`
+	Author        UserResponse          `json:"author"`
 	Number        int                   `json:"number"`
 	Title         string                `json:"title"`
 	Desc          string                `json:"description"`
@@ -43,18 +43,8 @@ type TicketDetailResponse struct {
 	CreatedAt     time.Time             `json:"created_at"`
 	UpdatedAt     *time.Time            `json:"updated_at"`
 }
-type GetTicketsResponse struct {
-	ID         uuid.UUID             `json:"id"`
-	Number     int                   `json:"number"`
-	Title      string                `json:"title"`
-	Priority   domain.TicketPriority `json:"priority"`
-	Status     domain.TicketStatus   `json:"status"`
-	AssignedID *uuid.UUID            `json:"assignee,omitempty"`
-	Author     AuthorResponse        `json:"author"`
-	Deadline   time.Time             `json:"deadline,omitempty"`
-}
 
-func DomainToDTO(author AuthorResponse, ticket domain.Ticket) *TicketDetailResponse {
+func DomainToDTO(author UserResponse, ticket domain.Ticket) *TicketDetailResponse {
 	return &TicketDetailResponse{
 		ID:            ticket.ID,
 		Version:       ticket.Version,
@@ -72,4 +62,41 @@ func DomainToDTO(author AuthorResponse, ticket domain.Ticket) *TicketDetailRespo
 		CreatedAt:     ticket.CreatedAt,
 		UpdatedAt:     ticket.UpdatedAt,
 	}
+}
+
+type TicketListItemResponse struct {
+	ID       uuid.UUID             `json:"id"`
+	Number   int                   `json:"number"`
+	Title    string                `json:"title"`
+	Priority domain.TicketPriority `json:"priority"`
+	Status   domain.TicketStatus   `json:"status"`
+	Author   UserResponse          `json:"author"`
+	Assignee *UserResponse         `json:"assignee,omitempty"`
+	Deadline *time.Time            `json:"deadline,omitempty"`
+}
+
+func DomainToReponseTickets(tickets []domain.TicketWithPeople) []TicketListItemResponse {
+	response := make([]TicketListItemResponse, 0, len(tickets))
+
+	for _, ticket := range tickets {
+		item := TicketListItemResponse{
+			ID:       ticket.ID,
+			Number:   ticket.Number,
+			Title:    ticket.Title,
+			Priority: ticket.Priority,
+			Status:   ticket.Status,
+			Author:   UserResponse{ID: ticket.AuthorId, Name: ticket.AuthorName},
+			Deadline: ticket.Deadline,
+		}
+
+		if ticket.AssignedId != nil && ticket.AssigneeName != nil {
+			item.Assignee = &UserResponse{
+				ID:   *ticket.AssignedId,
+				Name: *ticket.AssigneeName,
+			}
+		}
+		response = append(response, item)
+	}
+
+	return response
 }

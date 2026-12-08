@@ -18,7 +18,7 @@ import (
 // @Security BearerAuth
 // @Param id path string true "UUID проекта"
 // @Param body body TicketRequest true "Данные тикета"
-// @Success 201 {object} TicketResponse
+// @Success 201 {object} TicketDetailResponse
 // @Failure 400 {object} map[string]string "Неккоректный запрос"
 // @Failure 403 {object} map[string]string "Недостаточно прав"
 // @Failure 404 {object} map[string]string "Проект не найден"
@@ -70,7 +70,7 @@ func (h *TicketHTTPHandler) Create(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		return
 	default:
-		author := AuthorResponse{ID: authorId, Name: authorName}
+		author := UserResponse{ID: authorId, Name: authorName}
 		response := DomainToDTO(author, ticket)
 		c.JSON(http.StatusCreated, response)
 	}

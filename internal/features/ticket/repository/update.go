@@ -11,4 +11,6 @@ func (r *TicketRepository) UpdatetTicket(
 	ctx context.Context,
 	projectID uuid.UUID,
 	ticketID uuid.UUID,
-) (domain.Ticket, error)
+) (domain.Ticket, error) {
+	return domain.Ticket{}, nil
+}

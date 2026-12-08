@@ -21,36 +21,12 @@ definitions:
     - InProgress
     - InReview
     - Resolved
-  transport.AuthorResponse:
-    properties:
-      id:
-        type: string
-      name:
-        type: string
-    type: object
-  transport.TicketRequest:
-    properties:
-      description:
-        maxLength: 5000
-        type: string
-      priority:
-        $ref: '#/definitions/domain.TicketPriority'
-      steps:
-        maxLength: 5000
-        type: string
-      title:
-        maxLength: 200
-        type: string
-    required:
-    - priority
-    - title
-    type: object
-  transport.TicketResponse:
+  transport.TicketDetailResponse:
     properties:
       assigned_id:
         type: string
       author:
-        $ref: '#/definitions/transport.AuthorResponse'
+        $ref: '#/definitions/transport.UserResponse'
       created_at:
         type: string
       deadline:
@@ -77,6 +53,30 @@ definitions:
         type: string
       version:
         type: integer
+    type: object
+  transport.TicketRequest:
+    properties:
+      description:
+        maxLength: 5000
+        type: string
+      priority:
+        $ref: '#/definitions/domain.TicketPriority'
+      steps:
+        maxLength: 5000
+        type: string
+      title:
+        maxLength: 200
+        type: string
+    required:
+    - priority
+    - title
+    type: object
+  transport.UserResponse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
     type: object
 info:
   contact: {}
@@ -105,7 +105,7 @@ paths:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/transport.TicketResponse'
+            $ref: '#/definitions/transport.TicketDetailResponse'
         "400":
           description: Неккоректный запрос
           schema:
@@ -148,7 +148,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/transport.TicketResponse'
+            $ref: '#/definitions/transport.TicketDetailResponse'
         "400":
           description: Неккоректный запрос
           schema:

@@ -11,13 +11,13 @@ func (s *TicketService) GetTickets(
 	ctx context.Context,
 	projectID uuid.UUID,
 	userID uuid.UUID,
-	priority, assignee *string,
-	limit, offset *int,
-) ([]domain.Ticket, error) {
+	priority *domain.TicketPriority,
+	assigneeID *uuid.UUID,
+) ([]domain.TicketWithPeople, error) {
 	_, err := s.getProject.GetProject(ctx, projectID, userID)
 	if err != nil {
-		return []domain.Ticket{}, err
+		return []domain.TicketWithPeople{}, err
 	}
 
-	return s.ticketRepository.GetTickets(ctx, projectID,)
+	return s.ticketRepository.GetTickets(ctx, projectID, priority, assigneeID)
 }

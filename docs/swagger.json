@@ -45,7 +45,7 @@
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/transport.TicketResponse"
+                            "$ref": "#/definitions/transport.TicketDetailResponse"
                         }
                     },
                     "400": {
@@ -112,7 +112,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/transport.TicketResponse"
+                            "$ref": "#/definitions/transport.TicketDetailResponse"
                         }
                     },
                     "400": {
@@ -175,49 +175,14 @@
                 "Resolved"
             ]
         },
-        "transport.AuthorResponse": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
-        "transport.TicketRequest": {
-            "type": "object",
-            "required": [
-                "priority",
-                "title"
-            ],
-            "properties": {
-                "description": {
-                    "type": "string",
-                    "maxLength": 5000
-                },
-                "priority": {
-                    "$ref": "#/definitions/domain.TicketPriority"
-                },
-                "steps": {
-                    "type": "string",
-                    "maxLength": 5000
-                },
-                "title": {
-                    "type": "string",
-                    "maxLength": 200
-                }
-            }
-        },
-        "transport.TicketResponse": {
+        "transport.TicketDetailResponse": {
             "type": "object",
             "properties": {
                 "assigned_id": {
                     "type": "string"
                 },
                 "author": {
-                    "$ref": "#/definitions/transport.AuthorResponse"
+                    "$ref": "#/definitions/transport.UserResponse"
                 },
                 "created_at": {
                     "type": "string"
@@ -257,6 +222,41 @@
                 },
                 "version": {
                     "type": "integer"
+                }
+            }
+        },
+        "transport.TicketRequest": {
+            "type": "object",
+            "required": [
+                "priority",
+                "title"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string",
+                    "maxLength": 5000
+                },
+                "priority": {
+                    "$ref": "#/definitions/domain.TicketPriority"
+                },
+                "steps": {
+                    "type": "string",
+                    "maxLength": 5000
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 200
+                }
+            }
+        },
+        "transport.UserResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         }
