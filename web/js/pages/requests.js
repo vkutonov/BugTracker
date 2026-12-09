@@ -8,13 +8,13 @@ function requestRow(request) {
   return `
     <div class="list-item row">
       <div>
-        <h3>${escapeHtml(request.projectName)}</h3>
-        <p class="muted">Project code: ${request.project_code}</p>
+        <h3>${escapeHtml(request.project_name)}</h3>
+        <p class="muted">Project code: ${escapeHtml(request.project_code)}</p>
         <p class="muted">Sent ${date}</p>
       </div>
       <div>
         <span class="badge badge-pending">Pending approval</span>
-        <button class="btn btn-small" onclick="cancelRequest(${request.id})">Cancel</button>
+        <button class="btn btn-small" onclick="cancelRequest('${request.id}')">Cancel</button>
       </div>
     </div>
   `;
@@ -25,8 +25,6 @@ async function renderRequests() {
     const requests = await apiRequest("/join-requests/mine", {
       token: user.token,
     });
-
-    renderLayout({ ...data, myRequests: requests }, user, "requests");
 
     list.innerHTML = requests.map(requestRow).join("") || 
       "<p class='list-item'>No pending requests.</p>";
@@ -48,4 +46,5 @@ async function cancelRequest(id) {
   }
 }
 
+renderLayout(data, user, "requests");
 renderRequests();

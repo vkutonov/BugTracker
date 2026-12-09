@@ -32,7 +32,11 @@ func NewHTTPServer(cfg Config, middlewares ...gin.HandlerFunc) *HTTPServer {
 		gin.Recovery(),
 	)
 
-	static := gin.WrapH(http.FileServer(http.FS(web.Files)))
+	files := gin.WrapH(http.FileServer(http.FS(web.Files)))
+	static := func(c *gin.Context) {
+		c.Header("Cache-Control", "no-cache")
+		files(c)
+	}
 
 	for _, path := range []string{
 		"/", "/index.html", "/dashboard.html", "/kanban.html",

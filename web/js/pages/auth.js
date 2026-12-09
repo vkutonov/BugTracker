@@ -13,13 +13,12 @@ signInForm.addEventListener("submit", async event => {
       method: "POST",
       body: {email, password},
     });
-    
-    setCurrentUser({ name: email, email, token: access_token });
-    window.location.href = "dashboard.html";
+
+    await openDashboard(access_token, email, email);
   } catch (error) {
-    showError("signin-email-error", error.message);
+    showError("signin-error", error.message);
   }
-  
+
 });
 
 signUpForm.addEventListener("submit", async event => {
@@ -36,11 +35,20 @@ signUpForm.addEventListener("submit", async event => {
       method: "POST",
       body: {name, email, password},
     });
-    
-    setCurrentUser({ name, email, token: access_token });
-    window.location.href = "dashboard.html";
+
+    await openDashboard(access_token, name, email);
+
   } catch (error) {
     showError("signup-email-error", error.message);
   }
 
 });
+
+async function openDashboard(token, name, email) {
+  setCurrentUser({ token, name, email });
+
+  const profile = await apiRequest("/me", { token });
+  setCurrentUser({ ...profile, token: getCurrentUser().token });
+  window.location.href = "/dashboard.html";
+
+}

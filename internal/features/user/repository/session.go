@@ -58,7 +58,7 @@ func (r *UserRepository) UpdateSession(ctx context.Context, oldHash, newHash str
 	}
 
 	if err != nil {
-		return domain.Session{}, nil
+		return domain.Session{}, err
 	}
 
 	return session, nil

@@ -38,6 +38,7 @@ func (h *AuthHTTPHandler) Refresh(c *gin.Context) {
 	tokens, err := h.authService.Refresh(c.Request.Context(), refresh)
 	if errors.Is(err, common.ErrUnauthorized) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
 	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})

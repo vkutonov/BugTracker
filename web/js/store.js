@@ -22,15 +22,26 @@ function setCurrentUser(user) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
-function logout() {
+function endLocalSession() {
   localStorage.removeItem(USER_KEY);
-  window.location.href = "index.html";
+  window.location.href = "/index.html";
+}
+
+async function logout() {
+  try {
+    if (refresh) await refresh.catch(() => {});
+
+    await apiRequest("/auth/logout", { method: "POST" });
+    endLocalSession();
+  } catch (error) {
+    alert(error.message);
+  }
 }
 
 function requireUser() {
   const user = getCurrentUser();
-  if (!user) {
-    window.location.href = "index.html";
+  if (!user?.token) {
+    endLocalSession();
     throw new Error("Not signed in");
   }
   return user;

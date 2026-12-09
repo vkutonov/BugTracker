@@ -2,7 +2,7 @@
 const user = requireUser();
 const data = loadData();
 
-renderLayout(data, user, "dashboard");
+renderLayout(data, user, "dashboard", { projects: [] });
 document.getElementById("welcome").textContent =
   `Welcome back, ${user.name.split(" ")[0]}. Here are the projects you are working on.`;
 
@@ -34,6 +34,7 @@ async function renderProjects() {
   const list = document.getElementById("projects")
   try {
     const projects = await apiRequest("/projects", { token: user.token });
+    renderLayout(data, user, "dashboard", { projects });
       
     list.innerHTML = projects.map(projectCard).join("");
     document.getElementById("projects-count").textContent = `${projects.length} projects`;
@@ -95,7 +96,7 @@ joinForm.addEventListener("submit", async event => {
   event.preventDefault();
   clearErrors(joinForm);
 
-  const code = document.getElementById("join-id").value.trim();
+  const code = document.getElementById("join-id").value.trim().toUpperCase();
 
   try {
     await apiRequest("/join-requests", {

@@ -12,9 +12,7 @@ function renderHeader(user) {
   `;
 }
 
-function renderSidebar(data, user, activeId) {
-  const projects = getUserProjects(data, user);
-
+function renderSidebar(projects, activeId) {
   const projectLinks = projects
     .map(project => {
       const active = project.id === activeId ? "active" : "";
@@ -28,12 +26,20 @@ function renderSidebar(data, user, activeId) {
     <a href="dashboard.html">My Projects</a>
     ${projectLinks}
     <a href="requests.html" class="${activeId === "requests" ? "active" : ""}">
-      Requests (${data.myRequests.length})
+      Requests
     </a>
   `;
 }
 
-function renderLayout(data, user, activeId) {
+async function renderLayout(_data, user, activeId, loaded = {}) {
   renderHeader(user);
-  renderSidebar(data, user, activeId);
+  renderSidebar(loaded.projects ?? [], activeId);
+  if (loaded.projects !== undefined) return;
+
+  try {
+    const projects = await apiRequest("/projects", { token: user.token });
+    renderSidebar(projects, activeId);
+  } catch (error) {
+    console.error(error);
+  }
 }
