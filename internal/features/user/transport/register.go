@@ -8,6 +8,17 @@ import (
 	"github.com/vkutonov/BugTracker/internal/core/common"
 )
 
+// @Summary Зарегистрировать пользователя
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param body body RegisterRequest true "Данные регистрации"
+// @Success 201 {object} object{access_token=string}
+// @Header 201 {string} Set-Cookie "HttpOnly-cookie refresh_token"
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 409 {object} object{errors=string} "Почта уже зарегистрирована"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /auth/register [post]
 func (h *AuthHTTPHandler) Register(c *gin.Context) {
 	var req RegisterRequest
 

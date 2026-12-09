@@ -8,6 +8,18 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Получить ожидающие заявки проекта
+// @Tags Join Requests
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID проекта" Format(uuid)
+// @Success 200 {array} PendingJoinRequestResponse
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 403 {object} object{error=string} "Недостаточно прав"
+// @Failure 404 {object} object{error=string} "Проект не найден или недоступен"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /projects/{id}/join-requests [get]
 func (h *MembershipHttpHandler) ListPendingRequests(c *gin.Context) {
 	userId, ok := http_request.CurrentUserID(c)
 	if !ok {

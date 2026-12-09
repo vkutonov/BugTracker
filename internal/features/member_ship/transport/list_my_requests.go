@@ -7,6 +7,14 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Получить свои ожидающие заявки
+// @Tags Join Requests
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} MyJoinRequestResponse
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /join-requests/mine [get]
 func (h *MembershipHttpHandler) ListMyRequests(c *gin.Context) {
 	userID, ok := http_request.CurrentUserID(c)
 	if !ok {

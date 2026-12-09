@@ -9,6 +9,18 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Создать проект
+// @Tags Projects
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param body body createRequest true "Данные проекта"
+// @Success 201 {object} projectResponse
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 409 {object} object{error=string} "Код проекта уже занят"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /projects [post]
 func (h *ProjectHTTPHandler) CreateProject(c *gin.Context) {
 	userID, ok := http_request.CurrentUserID(c)
 

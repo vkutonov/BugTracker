@@ -9,37 +9,39 @@ const priorityFilter = document.getElementById("priority-filter");
 const assigneeFilter = document.getElementById("assignee-filter");
 
 function fillHeader() {
-  renderLayout(data, user, project.id);
-
   document.title = `BugTrack · ${project.name}`;
   document.getElementById("breadcrumbs").textContent = `My Projects / ${project.name} / Kanban`;
   document.getElementById("project-name").textContent = project.name;
   document.getElementById("project-description").textContent = project.description;
   document.getElementById("create-link").href = `ticket-form.html?project=${project.id}`;
   
-  const role = project.role ?? getUserRole(project, user);
+  const role = project.role;
   const settingsLink = document.getElementById("settings-link");
-  settingsLink.href = `settings.html?project=${projectId}`;
+  settingsLink.href = `settings.html?project=${encodeURIComponent(project.id)}`;
   settingsLink.hidden = role !== "Owner";
-
-  members.forEach(member => {
-    assigneeFilter.add(new Option(member.name))
+  document.getElementById("create-link").hidden = role !== "Owner" && role !== "Tester";
+  members.forEach(member => {assigneeFilter.add(new Option(member.name, member.user_id))
   });
 }
 
 function ticketCard(ticket) {
+  const number = `BUG-${String(ticket.number).padStart(3, "0")}`;
+
   return `
-    <a class="ticket-card" href="ticket.html?id=${ticket.id}">
-      <span class="muted">${ticket.id}</span>
+    <a class="ticket-card" href="ticket.html?id=${encodeURIComponent(ticket.id)}">
+      <span class="muted">${number}</span>
       <p>${escapeHtml(ticket.title)}</p>
       ${priorityBadge(ticket.priority)}
-      <div class="muted" style="margin-top: 8px">${escapeHtml(ticket.assignee || "Unassigned")}</div>
+      <div class="muted" style="margin-top: 8px">
+        ${escapeHtml(ticket.assignee?.name ?? "Unassigned")}
+      </div>
     </a>
   `;
 }
 
 function column(status, tickets) {
-  const cards = tickets.map(ticketCard).join("") || `<p class="muted">No tickets</p>`;
+  const cards = tickets.map(ticketCard).join("") || '<p class="muted">No tickets</p>';
+
   return `
     <div class="column column-${status.key}">
       <div class="column-head">
@@ -51,45 +53,71 @@ function column(status, tickets) {
   `;
 }
 
-function getFilteredTickets() {
-  return data.tickets.filter(ticket =>
-    ticket.projectId === project.id &&
-    (!priorityFilter.value || ticket.priority === priorityFilter.value) &&
-    (!assigneeFilter.value || ticket.assignee === assigneeFilter.value)
-  );
-}
+const apiStatusByColumn = {
+  open: "Open",
+  progress:"InProgress",
+  review:"InReview",
+  resolved:"Resolved"
+};
 
-function renderBoard() {
-  const tickets = getFilteredTickets();
+let latestBoardRequest = 0;
 
-  document.getElementById("kanban").innerHTML = STATUSES
-    .map(status => column(status, tickets.filter(ticket => ticket.status === status.key)))
-    .join("");
-  document.getElementById("tickets-count").textContent = `${tickets.length} tickets`;
+async function renderBoard() {
+  const request = ++latestBoardRequest;
+  const board = document.getElementById("kanban");
+  const count = document.getElementById("tickets-count");
+
+  const filters = new URLSearchParams();
+  if (priorityFilter.value) filters.set("priority", priorityFilter.value);
+  if (assigneeFilter.value) filters.set("assignee", assigneeFilter.value);
+
+  const query = filters.toString();
+  const path = `/projects/${encodeURIComponent(project.id)}/tickets`;
+  count.textContent = "Loading…";
+
+  try {
+    const tickets = await apiRequest(query ? `${path}?${query}` : path, {
+      token: user.token
+    });
+
+    if (request !== latestBoardRequest) return;
+
+    board.innerHTML = STATUSES.map(status =>
+      column(status, tickets.filter(ticket => ticket.status === apiStatusByColumn[status.key]))
+    ).join("");
+    count.textContent = `${tickets.length} tickets`;
+  } catch (error) {
+    if (request !== latestBoardRequest) return;
+    board.textContent = error.message;
+    count.textContent = "";
+  }
 }
 
 async function initKanban() {
-  const demoProject = findProject(data, projectId);
+  const board = document.getElementById("kanban");
+  renderLayout(data, user, projectId);
+
+  if (!projectId) {
+    board.textContent = "Choose a project from My Projects.";
+    return;
+  }
 
   try {
-    if (demoProject) {
-      project = demoProject;
-      members = demoProject.members;
-    } else {
-      const path = `/projects/${projectId}`;
-      const options = { token: user.token };
 
-      project = await apiRequest(path, options);
-      members = await apiRequest(`${path}/members`, options);
-    }
+    const path = `/projects/${encodeURIComponent(projectId)}`;
+    const options = {token: user.token};
+
+    [project, members] = await Promise.all([
+      apiRequest(path, options),
+      apiRequest(`${path}/members`, options)
+    ]);
 
     fillHeader();
-    renderBoard();
-
     priorityFilter.addEventListener("change", renderBoard);
     assigneeFilter.addEventListener("change", renderBoard);
+    await renderBoard();
   } catch (error) {
-    document.getElementById("kanban").textContent = error.message;
+    board.textContent = error.message;
   }
 }
 

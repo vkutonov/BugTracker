@@ -28,6 +28,15 @@ func writeAuthTokens(c *gin.Context, status int, tokens domain.AuthTokens) {
 	c.JSON(status, gin.H{"access_token": tokens.AccessToken})
 }
 
+// @Summary Обновить токены сессии
+// @Description Принимает HttpOnly-cookie refresh_token, выданную при входе или регистрации.
+// @Tags Auth
+// @Produce json
+// @Success 200 {object} object{access_token=string}
+// @Header 200 {string} Set-Cookie "Обновлённая HttpOnly-cookie refresh_token"
+// @Failure 401 {object} object{error=string} "Refresh-cookie отсутствует или недействительна"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /auth/refresh [post]
 func (h *AuthHTTPHandler) Refresh(c *gin.Context) {
 	refresh, err := c.Cookie(refreshCookie)
 	if err != nil {
@@ -47,6 +56,13 @@ func (h *AuthHTTPHandler) Refresh(c *gin.Context) {
 	writeAuthTokens(c, http.StatusOK, tokens)
 }
 
+// @Summary Завершить сессию
+// @Description Завершает сессию по cookie refresh_token. Запрос без cookie также возвращает 204.
+// @Tags Auth
+// @Success 204 "Сессия завершена"
+// @Header 204 {string} Set-Cookie "Удаление cookie refresh_token"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /auth/logout [post]
 func (h *AuthHTTPHandler) Logout(c *gin.Context) {
 	refresh, err := c.Cookie(refreshCookie)
 	if err == nil && refresh != "" {

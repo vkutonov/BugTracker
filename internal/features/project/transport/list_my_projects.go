@@ -7,6 +7,14 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Получить список своих проектов
+// @Tags Projects
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} projectResponse
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /projects [get]
 func (h *ProjectHTTPHandler) ListMyUser(c *gin.Context) {
 	userID, ok := http_request.CurrentUserID(c)
 	if !ok {
