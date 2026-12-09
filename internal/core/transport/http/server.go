@@ -11,6 +11,7 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 	_ "github.com/vkutonov/BugTracker/docs"
+	"github.com/vkutonov/BugTracker/web"
 )
 
 type HTTPServer struct {
@@ -31,17 +32,15 @@ func NewHTTPServer(cfg Config, middlewares ...gin.HandlerFunc) *HTTPServer {
 		gin.Recovery(),
 	)
 
-	r.Static("/css", "./web/css")
-	r.Static("/js", "./web/js")
+	static := gin.WrapH(http.FileServer(http.FS(web.Files)))
 
-	r.StaticFile("/", "./web/index.html")
-	r.StaticFile("/index.html", "./web/index.html")
-	r.StaticFile("/dashboard.html", "./web/dashboard.html")
-	r.StaticFile("/kanban.html", "./web/kanban.html")
-	r.StaticFile("/requests.html", "./web/requests.html")
-	r.StaticFile("/settings.html", "./web/settings.html")
-	r.StaticFile("/ticket-form.html", "./web/ticket-form.html")
-	r.StaticFile("/ticket.html", "./web/ticket.html")
+	for _, path := range []string{
+		"/", "/index.html", "/dashboard.html", "/kanban.html",
+		"/requests.html", "/settings.html", "/ticket-form.html", "/ticket.html",
+		"/css/*filepath", "/js/*filepath",
+	} {
+		r.Match([]string{http.MethodGet, http.MethodHead}, path, static)
+	}
 
 	api := r.Group("/api/v1")
 	public := api.Group("")
