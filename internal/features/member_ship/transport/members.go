@@ -8,6 +8,17 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Получить участников проекта
+// @Tags Members
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID проекта" Format(uuid)
+// @Success 200 {array} MemberResponse
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 404 {object} object{error=string} "Проект не найден или недоступен"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /projects/{id}/members [get]
 func (h *MembershipHttpHandler) ListMembers(c *gin.Context) {
 	projectID, userID, ok := memberRouteIDs(c)
 	if !ok {
@@ -28,6 +39,19 @@ func (h *MembershipHttpHandler) ListMembers(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
+// @Summary Изменить роль участника
+// @Tags Members
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID записи об участии" Format(uuid)
+// @Param body body JoinRequestRole true "Роль Developer или Tester"
+// @Success 200 {object} MemberResponse
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 403 {object} object{error=string} "Недостаточно прав или недопустимая роль"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /members/{id} [patch]
 func (h *MembershipHttpHandler) ChangeMemberRole(c *gin.Context) {
 	memberID, userID, ok := memberRouteIDs(c)
 	if !ok {
@@ -49,6 +73,16 @@ func (h *MembershipHttpHandler) ChangeMemberRole(c *gin.Context) {
 	c.JSON(http.StatusOK, toMemberResponse(member))
 }
 
+// @Summary Исключить участника из проекта
+// @Tags Members
+// @Security BearerAuth
+// @Param id path string true "UUID записи об участии" Format(uuid)
+// @Success 204 "Участник исключён"
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 403 {object} object{error=string} "Недостаточно прав"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /members/{id} [delete]
 func (h *MembershipHttpHandler) RemoveMember(c *gin.Context) {
 	memberID, userID, ok := memberRouteIDs(c)
 	if !ok {

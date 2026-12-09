@@ -8,6 +8,17 @@ import (
 	"github.com/vkutonov/BugTracker/internal/core/common"
 )
 
+// @Summary Войти в систему
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param body body LoginRequest true "Данные входа"
+// @Success 200 {object} object{access_token=string}
+// @Header 200 {string} Set-Cookie "HttpOnly-cookie refresh_token"
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Неверная почта или пароль"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /auth/login [post]
 func (h *AuthHTTPHandler) Login(c *gin.Context) {
 	var req LoginRequest
 

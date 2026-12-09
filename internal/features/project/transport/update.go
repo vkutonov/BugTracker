@@ -6,6 +6,20 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// @Summary Изменить проект
+// @Tags Projects
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID проекта" Format(uuid)
+// @Param body body updateProjectRequest true "Новое название или описание"
+// @Success 200 {object} projectResponse
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 403 {object} object{error=string} "Недостаточно прав"
+// @Failure 404 {object} object{error=string} "Проект не найден или недоступен"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /projects/{id} [patch]
 func (h *ProjectHTTPHandler) Update(
 	c *gin.Context,
 ) {

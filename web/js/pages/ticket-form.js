@@ -1,74 +1,93 @@
 const user = requireUser();
-const data = loadData();
-const editedTicket = findTicket(data, getParam("id"));
-const projectId = editedTicket ? editedTicket.projectId : getParam("project");
-const project = requireProject(data, projectId);
-
+const projectId = getParam("project");
+const ticketId = getParam("id");
 const form = document.getElementById("ticket-form");
-const fields = ["title", "description", "steps", "priority"];
+const submitButton = form.querySelector('button[type="submit"]');
+const limits = { title: 200, description: 5000, steps: 5000 };
 
-function fillPage() {
-  renderLayout(data, user, project.id);
+async function initTicketForm() {
+  renderLayout(loadData(), user, projectId);
 
-  document.getElementById("form-project").textContent = `Project: ${project.name}`;
-  document.getElementById("breadcrumbs").textContent = `My Projects / ${project.name} / Ticket`;
-
-  if (editedTicket) {
-    document.getElementById("form-title").textContent = `Edit ${editedTicket.id}`;
-    document.getElementById("cancel-link").href = `ticket.html?id=${editedTicket.id}`;
-    fields.forEach(field => (document.getElementById(field).value = editedTicket[field]));
-  } else {
-    document.getElementById("cancel-link").href = `kanban.html?project=${project.id}`;
-  }
-}
-
-function readForm() {
-  const values = {};
-  fields.forEach(field => (values[field] = document.getElementById(field).value.trim()));
-  return values;
-}
-
-function makeTicketId() {
-  const numbers = data.tickets.map(ticket => Number(ticket.id.split("-")[1]));
-  const next = Math.max(0, ...numbers) + 1;
-  return `BUG-${String(next).padStart(3, "0")}`;
-}
-
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  clearErrors(form);
-
-  const values = readForm();
-  let valid = true;
-
-  if (!values.title) {
-    showError("title-error", "Enter a title.");
-    valid = false;
-  }
-  if (!values.description) {
-    showError("description-error", "Enter a description.");
-    valid = false;
-  }
-  if (!valid) {
+  if (!projectId && !ticketId) {
+    showError("form-load-error", "Open a project’s Kanban to create a ticket.");
     return;
   }
 
-  let ticket = editedTicket;
-  if (!ticket) {
-    ticket = {
-      id: makeTicketId(),
-      projectId: project.id,
-      status: "open",
-      author: user.name,
-      assignee: "",
-      created: today()
-    };
-    data.tickets.push(ticket);
+  const options = { token: user.token };
+  const ticketPath = ticketId ? `/tickets/${encodeURIComponent(ticketId)}` : null;
+  let projectPath;
+
+  try {
+    const ticket = ticketPath ? await apiRequest(ticketPath, options) : null;
+    const activeProjectId = ticket?.project_id ?? projectId;
+    projectPath = `/projects/${encodeURIComponent(activeProjectId)}`;
+    const project = await apiRequest(projectPath, options);
+    document.getElementById("form-project").textContent = `Project: ${project.name}`;
+    document.getElementById("breadcrumbs").textContent =
+      `My Projects / ${project.name} / ${ticket ? "Edit ticket" : "New ticket"}`;
+    document.getElementById("cancel-link").href = ticket
+      ? `ticket.html?id=${encodeURIComponent(ticket.id)}`
+      : `kanban.html?project=${encodeURIComponent(project.id)}`;
+
+    if (ticket) {
+      if (project.role !== "Owner") {
+        const currentUserId = user.id ?? (await apiRequest("/me", options)).id;
+        if (currentUserId !== ticket.author.id) {
+          showError("form-load-error", "Only the author or project owner can edit this ticket.");
+          return;
+        }
+      }
+
+      document.title = "BugTrack · Edit Ticket";
+      document.getElementById("form-title").textContent = "Edit Ticket";
+      document.getElementById("create-ticket-hint").hidden = true;
+      submitButton.textContent = "Save Changes";
+      for (const field of [...Object.keys(limits), "priority"]) {
+        document.getElementById(field).value = ticket[field];
+      }
+    } else if (!["Owner", "Tester"].includes(project.role)) {
+      showError("form-load-error", "Only project owners and testers can create tickets.");
+      return;
+    }
+  } catch (error) {
+    showError("form-load-error", error.message);
+    return;
   }
 
-  Object.assign(ticket, values);
-  saveData(data);
-  window.location.href = `ticket.html?id=${ticket.id}`;
-});
+  form.hidden = false;
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    clearErrors(form);
 
-fillPage();
+    const body = { priority: document.getElementById("priority").value };
+    let valid = true;
+
+    for (const [field, limit] of Object.entries(limits)) {
+      const value = document.getElementById(field).value.trim();
+      body[field] = value;
+
+      if (!value || Array.from(value).length > limit) {
+        showError(`${field}-error`, value ? `Use at most ${limit} characters.` : "This field is required.");
+        valid = false;
+      }
+    }
+
+    if (!valid) return;
+    submitButton.disabled = true;
+
+    try {
+      const ticket = await apiRequest(ticketPath ?? `${projectPath}/tickets`, {
+        method: ticketPath ? "PATCH" : "POST",
+        body,
+        token: user.token
+      });
+      window.location.href = `ticket.html?id=${encodeURIComponent(ticket.id)}`;
+    } catch (error) {
+      showError("ticket-submit-error", error.message);
+      submitButton.disabled = false;
+    }
+  });
+}
+
+initTicketForm();

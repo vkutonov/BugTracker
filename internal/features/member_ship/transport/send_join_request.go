@@ -10,6 +10,19 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Подать заявку на вступление в проект
+// @Tags Join Requests
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param body body SendJoinRequest true "Код проекта"
+// @Success 201 {object} SendJoinRequestResponse
+// @Failure 400 {object} object{error=string} "Некорректный запрос"
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 404 {object} object{error=string} "Проект с таким кодом не найден"
+// @Failure 409 {object} object{error=string} "Заявка уже есть или пользователь состоит в проекте"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /join-requests [post]
 func (h *MembershipHttpHandler) SendJoinRequest(c *gin.Context) {
 	userID, ok := http_request.CurrentUserID(c)
 	if !ok {

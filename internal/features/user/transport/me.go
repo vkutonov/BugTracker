@@ -9,6 +9,15 @@ import (
 	http_request "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Получить профиль текущего пользователя
+// @Tags Auth
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} domain.UserView
+// @Failure 401 {object} object{error=string} "Требуется авторизация"
+// @Failure 404 {object} object{error=string} "Пользователь не найден"
+// @Failure 500 {object} object{error=string} "Внутренняя ошибка сервера"
+// @Router /me [get]
 func (h *AuthHTTPHandler) Me(c *gin.Context) {
 	userID, ok := http_request.CurrentUserID(c)
 	if !ok {

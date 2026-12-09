@@ -13,7 +13,7 @@ func (m *Manager) ParseToken(tokenStr string) (*Claims, error) {
 		&Claims{},
 		func(t *jwt.Token) (interface{}, error) {
 			if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-				return nil, fmt.Errorf("unexpected signing method :%v", t.Header["alsg"])
+				return nil, fmt.Errorf("unexpected signing method :%v", t.Header["algs"])
 			}
 			return m.secret, nil
 		},
