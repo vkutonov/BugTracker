@@ -16,5 +16,5 @@ func (s *TicketService) DeleteTicket(
 	if err != nil {
 		return err
 	}
-	return s.ticketRepository.DeleteTicket(ctx, projectID, ticketID)
+	return s.ticketRepository.DeleteTicket(ctx, projectID, ticketID, userID)
 }

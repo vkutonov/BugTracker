@@ -34,7 +34,7 @@ var Timezone = time.UTC
 
 // @title BugTracker API
 // @version 1.0
-// BasePath /api/v1
+// @BasePath /api/v1
 // @securityDefinitions.apikey BearerAuth
 // @in header
 // @name Authorization

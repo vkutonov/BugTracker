@@ -42,18 +42,9 @@ func validateTakeTicket(dead, basis string, now time.Time) (time.Time, string, e
 	dead = strings.TrimSpace(dead)
 	basis = strings.TrimSpace(basis)
 
-	year, month, day := now.Date()
-	today := time.Date(year, month, day, 0, 0, 0, 0, now.Location())
-
-	deadline, err := time.ParseInLocation(time.DateOnly, dead, now.Location())
-
-	switch {
-	case dead == "":
-		fields["deadline"] = "fields is required"
-	case err != nil:
-		fields["deadline"] = "use YYYY-MM-DD"
-	case deadline.Before(today):
-		fields["deadline"] = "deadline cannot be in the past"
+	deadline, message := validateDeadline(dead, now)
+	if message != "" {
+		fields["deadline"] = message
 	}
 
 	switch {
@@ -68,4 +59,26 @@ func validateTakeTicket(dead, basis string, now time.Time) (time.Time, string, e
 	}
 
 	return deadline, basis, nil
+}
+
+func validateDeadline(dead string, now time.Time) (time.Time, string) {
+
+	dead = strings.TrimSpace(dead)
+	if dead == "" {
+		return time.Time{}, "fields is required"
+	}
+
+	deadline, err := time.ParseInLocation(time.DateOnly, dead, now.Location())
+	if err != nil {
+		return time.Time{}, "use YYYY-MM-DD"
+	}
+
+	y, m, d := now.Date()
+
+	today := time.Date(y, m, d, 0, 0, 0, 0, now.Location())
+	if deadline.Before(today) {
+		return time.Time{}, "deadline cannot be in the past"
+	}
+
+	return deadline, ""
 }

@@ -1,4 +1,15 @@
+basePath: /api/v1
 definitions:
+  domain.MembershipRole:
+    enum:
+    - Owner
+    - Developer
+    - Tester
+    type: string
+    x-enum-varnames:
+    - Owner
+    - Developer
+    - Tester
   domain.TicketPriority:
     enum:
     - Low
@@ -21,10 +32,101 @@ definitions:
     - InProgress
     - InReview
     - Resolved
+  transport.AttemptReviewResponse:
+    properties:
+      author_name:
+        type: string
+      created_at:
+        type: string
+      kind:
+        type: string
+      text:
+        type: string
+    type: object
+  transport.ConfirmFixRequest:
+    properties:
+      comment:
+        type: string
+      fix_result_id:
+        type: string
+    required:
+    - fix_result_id
+    type: object
+  transport.FeedbackRequest:
+    properties:
+      fix_result_id:
+        type: string
+      text:
+        type: string
+    required:
+    - fix_result_id
+    type: object
+  transport.FixResultResponse:
+    properties:
+      attempt:
+        type: integer
+      author_id:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      links:
+        items:
+          type: string
+        type: array
+      release:
+        type: string
+      submitted_at:
+        type: string
+      ticket_id:
+        type: string
+    type: object
+  transport.SubmitedFixResultRequest:
+    properties:
+      description:
+        type: string
+      links:
+        items:
+          type: string
+        type: array
+      release:
+        type: string
+    type: object
+  transport.TakeTicketRequest:
+    properties:
+      deadline:
+        type: string
+      planning_basis:
+        type: string
+    type: object
+  transport.TicketAttemptResponse:
+    properties:
+      attempt:
+        type: integer
+      author:
+        $ref: '#/definitions/transport.UserResponse'
+      description:
+        type: string
+      id:
+        type: string
+      links:
+        items:
+          type: string
+        type: array
+      release:
+        type: string
+      review:
+        $ref: '#/definitions/transport.AttemptReviewResponse'
+      submitted_at:
+        type: string
+    type: object
   transport.TicketDetailResponse:
     properties:
       assigned_id:
         type: string
+      assignee:
+        $ref: '#/definitions/transport.UserResponse'
       author:
         $ref: '#/definitions/transport.UserResponse'
       created_at:
@@ -54,22 +156,90 @@ definitions:
       version:
         type: integer
     type: object
+  transport.TicketHistoryResponse:
+    properties:
+      assigned_id:
+        type: string
+      assignee:
+        $ref: '#/definitions/transport.UserResponse'
+      attempts:
+        items:
+          $ref: '#/definitions/transport.TicketAttemptResponse'
+        type: array
+      author:
+        $ref: '#/definitions/transport.UserResponse'
+      created_at:
+        type: string
+      deadline:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      number:
+        type: integer
+      planning_basis:
+        type: string
+      priority:
+        $ref: '#/definitions/domain.TicketPriority'
+      project_id:
+        type: string
+      status:
+        $ref: '#/definitions/domain.TicketStatus'
+      steps:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+      version:
+        type: integer
+    type: object
+  transport.TicketListItemResponse:
+    properties:
+      assignee:
+        $ref: '#/definitions/transport.UserResponse'
+      author:
+        $ref: '#/definitions/transport.UserResponse'
+      deadline:
+        type: string
+      id:
+        type: string
+      number:
+        type: integer
+      priority:
+        $ref: '#/definitions/domain.TicketPriority'
+      status:
+        $ref: '#/definitions/domain.TicketStatus'
+      title:
+        type: string
+    type: object
   transport.TicketRequest:
     properties:
       description:
-        maxLength: 5000
         type: string
       priority:
         $ref: '#/definitions/domain.TicketPriority'
       steps:
-        maxLength: 5000
         type: string
       title:
-        maxLength: 200
         type: string
-    required:
-    - priority
-    - title
+    type: object
+  transport.UpdateDadlineRequest:
+    properties:
+      deadline:
+        type: string
+    type: object
+  transport.UpdateticketRequest:
+    properties:
+      description:
+        type: string
+      priority:
+        $ref: '#/definitions/domain.TicketPriority'
+      steps:
+        type: string
+      title:
+        type: string
     type: object
   transport.UserResponse:
     properties:
@@ -77,6 +247,8 @@ definitions:
         type: string
       name:
         type: string
+      role:
+        $ref: '#/definitions/domain.MembershipRole'
     type: object
 info:
   contact: {}
@@ -84,6 +256,63 @@ info:
   version: "1.0"
 paths:
   /projects/{id}/tickets:
+    get:
+      parameters:
+      - description: UUID проекта
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Приоритет
+        enum:
+        - Low
+        - Medium
+        - High
+        in: query
+        name: priority
+        type: string
+      - description: UUID исполнителя
+        in: query
+        name: assignee
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/transport.TicketListItemResponse'
+            type: array
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Получить список тикетов проекта
+      tags:
+      - Tickets
     post:
       consumes:
       - application/json
@@ -93,7 +322,7 @@ paths:
         name: id
         required: true
         type: string
-      - description: Данные тикета
+      - description: Данные запроса
         in: body
         name: body
         required: true
@@ -107,7 +336,13 @@ paths:
           schema:
             $ref: '#/definitions/transport.TicketDetailResponse'
         "400":
-          description: Неккоректный запрос
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
           schema:
             additionalProperties:
               type: string
@@ -119,7 +354,22 @@ paths:
               type: string
             type: object
         "404":
-          description: Проект не найден
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "422":
+          description: Ошибки полей
+          schema:
+            properties:
+              fields:
+                additionalProperties:
+                  type: string
+                type: object
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
           schema:
             additionalProperties:
               type: string
@@ -130,7 +380,7 @@ paths:
       tags:
       - Tickets
   /projects/{id}/tickets/{ticketID}:
-    get:
+    delete:
       parameters:
       - description: UUID проекта
         in: path
@@ -145,31 +395,530 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/transport.TicketDetailResponse'
+        "204":
+          description: Тикет удалён
         "400":
-          description: Неккоректный запрос
+          description: Некорректный запрос
           schema:
             additionalProperties:
               type: string
             type: object
         "401":
-          description: необходимо авторизироваться
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
           schema:
             additionalProperties:
               type: string
             type: object
         "404":
-          description: Проект или Тикет не найден
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
           schema:
             additionalProperties:
               type: string
             type: object
       security:
       - BearerAuth: []
-      summary: Получить тикет
+      summary: Удалить тикет
+      tags:
+      - Tickets
+  /tickets/{ticketID}:
+    get:
+      parameters:
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transport.TicketHistoryResponse'
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Получить тикет с историей исправлений
+      tags:
+      - Tickets
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      - description: Данные запроса
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transport.UpdateticketRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transport.TicketDetailResponse'
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "422":
+          description: Ошибки полей
+          schema:
+            properties:
+              fields:
+                additionalProperties:
+                  type: string
+                type: object
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Изменить основные поля тикета
+      tags:
+      - Tickets
+  /tickets/{ticketID}/confirmation:
+    post:
+      consumes:
+      - application/json
+      description: fix_result_id — UUID попытки из поля attempts карточки тикета.
+      parameters:
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      - description: Данные запроса
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transport.ConfirmFixRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transport.TicketDetailResponse'
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Конфликт состояния
+          schema:
+            properties:
+              error:
+                type: string
+              ticket:
+                $ref: '#/definitions/transport.TicketDetailResponse'
+            type: object
+        "422":
+          description: Ошибки полей
+          schema:
+            properties:
+              fields:
+                additionalProperties:
+                  type: string
+                type: object
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Подтвердить попытку исправления
+      tags:
+      - Tickets
+  /tickets/{ticketID}/deadline:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      - description: Данные запроса
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transport.UpdateDadlineRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transport.TicketDetailResponse'
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Конфликт состояния
+          schema:
+            properties:
+              error:
+                type: string
+              ticket:
+                $ref: '#/definitions/transport.TicketDetailResponse'
+            type: object
+        "422":
+          description: Ошибки полей
+          schema:
+            properties:
+              fields:
+                additionalProperties:
+                  type: string
+                type: object
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Изменить срок тикета
+      tags:
+      - Tickets
+  /tickets/{ticketID}/feedback:
+    post:
+      consumes:
+      - application/json
+      description: fix_result_id — UUID попытки из поля attempts карточки тикета.
+      parameters:
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      - description: Данные запроса
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transport.FeedbackRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transport.TicketDetailResponse'
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Конфликт состояния
+          schema:
+            properties:
+              error:
+                type: string
+              ticket:
+                $ref: '#/definitions/transport.TicketDetailResponse'
+            type: object
+        "422":
+          description: Ошибки полей
+          schema:
+            properties:
+              fields:
+                additionalProperties:
+                  type: string
+                type: object
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Вернуть попытку на доработку
+      tags:
+      - Tickets
+  /tickets/{ticketID}/fix-results:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      - description: Данные запроса
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transport.SubmitedFixResultRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/transport.FixResultResponse'
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Конфликт состояния
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "422":
+          description: Ошибки полей
+          schema:
+            properties:
+              fields:
+                additionalProperties:
+                  type: string
+                type: object
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Передать исправление на проверку
+      tags:
+      - Tickets
+  /tickets/{ticketID}/take:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID тикета
+        in: path
+        name: ticketID
+        required: true
+        type: string
+      - description: Данные запроса
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transport.TakeTicketRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transport.TicketDetailResponse'
+        "400":
+          description: Некорректный запрос
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Требуется авторизация
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Ресурс не найден или недоступен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Конфликт состояния
+          schema:
+            properties:
+              error:
+                type: string
+              ticket:
+                $ref: '#/definitions/transport.TicketDetailResponse'
+            type: object
+        "422":
+          description: Ошибки полей
+          schema:
+            properties:
+              fields:
+                additionalProperties:
+                  type: string
+                type: object
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Взять тикет в работу
       tags:
       - Tickets
 securityDefinitions:

@@ -17,22 +17,21 @@ import (
 // @Param id path string true "UUID проекта"
 // @Param ticketID path string true "UUID тикета"
 // @Success 204 "Тикет удалён"
-// @Failure 400 {object} map[string]string "Неккоректный UUID"
-// @Failure 401 "Требуется автороизация"
-// @Failure 403 {object} map[string]string "Удалять могу только владелец и тестировшик"
-// @Failure 404 {object} map[string]string "Проект или тикет не найден"
-// @Failure 500 {object} map[string]string "Внутрення ошибка сервера"
+// @Failure 400 {object} map[string]string "Некорректный запрос"
+// @Failure 401 {object} map[string]string "Требуется авторизация"
+// @Failure 403 {object} map[string]string "Недостаточно прав"
+// @Failure 404 {object} map[string]string "Ресурс не найден или недоступен"
+// @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
 // @Router /projects/{id}/tickets/{ticketID} [delete]
-
 func (h *TicketHTTPHandler) DeleteTicket(c *gin.Context) {
 	projectID, err := uuid.Parse(c.Param("id"))
-	if err != nil {
+	if err != nil || projectID == uuid.Nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid project id"})
 		return
 	}
 
 	ticketID, err := uuid.Parse(c.Param("ticketID"))
-	if err != nil {
+	if err != nil || ticketID == uuid.Nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ticket id"})
 		return
 	}

@@ -133,3 +133,75 @@ type TakeTicketRequest struct {
 	Deadline      string `json:"deadline"`
 	PlanningBasis string `json:"planning_basis"`
 }
+
+type SubmitedFixResultRequest struct {
+	Desc    string   `json:"description"`
+	Release string   `json:"release"`
+	Links   []string `json:"links"`
+}
+
+type FixResultResponse struct {
+	ID         uuid.UUID `json:"id"`
+	TicketID   uuid.UUID `json:"ticket_id"`
+	Attemp     int       `json:"attempt"`
+	Desc       string    `json:"description"`
+	Release    string    `json:"release"`
+	Links      []string  `json:"links"`
+	AuthorID   uuid.UUID `json:"author_id"`
+	SubmitedAt time.Time `json:"submitted_at"`
+}
+
+type TicketHistoryResponse struct {
+	*TicketDetailResponse
+	Attempts []TicketAttemptResponse `json:"attempts"`
+}
+
+type TicketAttemptResponse struct {
+	ID          uuid.UUID              `json:"id"`
+	Attempt     int                    `json:"attempt"`
+	Description string                 `json:"description"`
+	Links       []string               `json:"links"`
+	Release     string                 `json:"release"`
+	Author      UserResponse           `json:"author"`
+	SubmittedAt time.Time              `json:"submitted_at"`
+	Review      *AttemptReviewResponse `json:"review"`
+}
+
+type AttemptReviewResponse struct {
+	Kind       string    `json:"kind"`
+	Text       *string   `json:"text"`
+	AuthorName string    `json:"author_name"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+func toTicketHistoryResponse(ticket domain.TicketDetailsWithHistory) TicketHistoryResponse {
+	response := TicketHistoryResponse{
+		TicketDetailResponse: toTicketDetailRepsonse(ticket.TicketDetails),
+		Attempts:             make([]TicketAttemptResponse, 0, len(ticket.Attempts)),
+	}
+
+	for _, item := range ticket.Attempts {
+		attempt := TicketAttemptResponse{
+			ID:          item.ID,
+			Attempt:     item.Attempt,
+			Description: item.Description,
+			Links:       item.Links,
+			Release:     item.Release,
+			Author:      UserResponse{ID: item.AuthorID, Name: item.AuthoName},
+			SubmittedAt: item.SubmittedAt,
+		}
+
+		if item.Review != nil {
+			attempt.Review = &AttemptReviewResponse{
+				Kind:       item.Review.Kind,
+				Text:       item.Review.Text,
+				AuthorName: item.Review.AuthorName,
+				CreatedAt:  item.Review.CreatedAt,
+			}
+		}
+
+		response.Attempts = append(response.Attempts, attempt)
+	}
+
+	return response
+}

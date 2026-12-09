@@ -11,9 +11,22 @@ import (
 	http_req "github.com/vkutonov/BugTracker/internal/core/transport/http/request"
 )
 
+// @Summary Получить список тикетов проекта
+// @Tags Tickets
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "UUID проекта"
+// @Param priority query string false "Приоритет" Enums(Low, Medium, High)
+// @Param assignee query string false "UUID исполнителя"
+// @Success 200 {array} TicketListItemResponse
+// @Failure 400 {object} map[string]string "Некорректный запрос"
+// @Failure 401 {object} map[string]string "Требуется авторизация"
+// @Failure 404 {object} map[string]string "Ресурс не найден или недоступен"
+// @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Router /projects/{id}/tickets [get]
 func (h *TicketHTTPHandler) GetTickets(c *gin.Context) {
 	projectID, err := uuid.Parse(c.Param("id"))
-	if err != nil {
+	if err != nil || projectID == uuid.Nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid project id"})
 		return
 	}

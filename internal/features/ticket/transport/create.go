@@ -17,11 +17,14 @@ import (
 // @Produce json
 // @Security BearerAuth
 // @Param id path string true "UUID проекта"
-// @Param body body TicketRequest true "Данные тикета"
+// @Param body body TicketRequest true "Данные запроса"
 // @Success 201 {object} TicketDetailResponse
-// @Failure 400 {object} map[string]string "Неккоректный запрос"
+// @Failure 400 {object} map[string]string "Некорректный запрос"
+// @Failure 401 {object} map[string]string "Требуется авторизация"
 // @Failure 403 {object} map[string]string "Недостаточно прав"
-// @Failure 404 {object} map[string]string "Проект не найден"
+// @Failure 404 {object} map[string]string "Ресурс не найден или недоступен"
+// @Failure 422 {object} object{fields=map[string]string} "Ошибки полей"
+// @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
 // @Router /projects/{id}/tickets [post]
 func (h *TicketHTTPHandler) Create(c *gin.Context) {
 	authorId, ok := http_request.CurrentUserID(c)

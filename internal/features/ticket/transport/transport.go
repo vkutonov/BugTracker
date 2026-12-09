@@ -15,6 +15,11 @@ type TicketService interface {
 	UpdatetTicket(ctx context.Context, userID, ticketID uuid.UUID, input domain.UpdateTicketInput) (domain.TicketDetails, error)
 	GetAuthorTicketName(ctx context.Context, authorID uuid.UUID) (string, error)
 	TakeTicket(ctx context.Context, userID, ticketID uuid.UUID, deadlineRaw, planningBasis string) (domain.TicketDetails, error)
+	UpdateDeadline(ctx context.Context, userID, ticketID uuid.UUID, deadline string) (domain.TicketDetails, error)
+	SubmitFixResult(ctx context.Context, userID, ticketID uuid.UUID, desc, release string, links []string) (*domain.FixResult, error)
+	ConfirmFix(ctx context.Context, userID, ticketID, expectedResultID uuid.UUID, comment *string) (domain.TicketDetails, error)
+	ReturnToRework(ctx context.Context, userID, ticketID, expectedResultID uuid.UUID, text string) (domain.TicketDetails, error)
+	TicketDetailsWithHistory(ctx context.Context, ticketID, userID uuid.UUID) (domain.TicketDetailsWithHistory, error)
 }
 
 type TicketHTTPHandler struct {

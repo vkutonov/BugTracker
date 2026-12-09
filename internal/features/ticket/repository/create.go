@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/vkutonov/BugTracker/internal/core/common"
 	"github.com/vkutonov/BugTracker/internal/core/domain"
 )
 
@@ -36,7 +37,7 @@ func (r *TicketRepository) Create(
 
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				return fmt.Errorf("project %v not found:%w", projectID, err)
+				return common.ErrProjectNotFound
 			}
 			return fmt.Errorf("lock project:%w", err)
 		}
@@ -46,17 +47,22 @@ func (r *TicketRepository) Create(
 			id, project_id, number, title, description, steps, priority, author_id
 		)
 		
-		VALUES (
-			$1, $2,
-			(SELECT COALESCE(MAX(number), 0) + 1
-			FROM bugtracker.ticket
-			WHERE project_id = $2),
-			$3, $4, $5, $6, $7
+		SELECT $1::uuid, $2::uuid,
+		       (SELECT COALESCE(MAX(number), 0) + 1
+		        FROM bugtracker.ticket
+		        WHERE project_id = $2),
+		       $3::text, $4::text, $5::text, $6::text, $7::uuid
+		WHERE EXISTS (
+			SELECT 1
+			FROM bugtracker.member_ship AS m
+			WHERE m.project_id = $2
+			  AND m.user_id = $7
+			  AND m.role IN ('Tester', 'Owner')
 		)
 		RETURNING number, version, status, created_at;
 		`
 
-		return tx.QueryRow(
+		err = tx.QueryRow(
 			ctx,
 			query,
 			created.ID,
@@ -72,6 +78,10 @@ func (r *TicketRepository) Create(
 			&created.Status,
 			&created.CreatedAt,
 		)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return common.ErrTicketWriteForbidden
+		}
+		return err
 	})
 	if err != nil {
 		return domain.Ticket{}, err
