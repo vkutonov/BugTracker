@@ -15,6 +15,12 @@ type User struct {
 	UpdatedAt    *time.Time
 }
 
+type UserView struct {
+	ID    uuid.UUID `json:"id"`
+	Name  string    `json:"name"`
+	Email string    `json:"email"`
+}
+
 func NewUser(
 	name string,
 	email string,

@@ -13,11 +13,11 @@ func (s *UserService) Register(
 	name string,
 	email string,
 	password string,
-) (string, error) {
+) (domain.AuthTokens, error) {
 
 	ph, err := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if err != nil {
-		return "", fmt.Errorf("failed to generate hash")
+		return domain.AuthTokens{}, fmt.Errorf("failed to generate hash")
 	}
 
 	user := domain.NewUser(
@@ -27,9 +27,9 @@ func (s *UserService) Register(
 	)
 
 	if err := s.userRepository.Create(ctx, user); err != nil {
-		return "", fmt.Errorf("failed to created from repository:%w", err)
+		return domain.AuthTokens{}, fmt.Errorf("failed to create from repository:%w", err)
 	}
 
-	return s.tokenIssuer.GenerateToken(user.ID.String())
+	return s.issueSession(ctx, user.ID)
 
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/vkutonov/BugTracker/internal/core/common"
+	"github.com/vkutonov/BugTracker/internal/core/domain"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -13,22 +14,22 @@ func (s *UserService) Login(
 	ctx context.Context,
 	email string,
 	password string,
-) (string, error) {
+) (domain.AuthTokens, error) {
 	user, err := s.userRepository.FindByEmail(ctx, email)
 	if errors.Is(err, common.ErrUserNotFound) {
-		return "", common.InvalidCredentials
+		return domain.AuthTokens{}, common.InvalidCredentials
 	}
 	if err != nil {
-		return "", fmt.Errorf("failed to get user from repository:%w", err)
+		return domain.AuthTokens{}, fmt.Errorf("failed to get user from repository:%w", err)
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password))
 	if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
-		return "", common.InvalidCredentials
+		return domain.AuthTokens{}, common.InvalidCredentials
 	}
 	if err != nil {
-		return "", fmt.Errorf("failed to compare hash with pass:%w", err)
+		return domain.AuthTokens{}, fmt.Errorf("failed to compare hash with pass:%w", err)
 	}
 
-	return s.tokenIssuer.GenerateToken(user.ID.String())
+	return s.issueSession(ctx, user.ID)
 }

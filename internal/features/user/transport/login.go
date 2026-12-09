@@ -16,7 +16,7 @@ func (h *AuthHTTPHandler) Login(c *gin.Context) {
 		return
 	}
 
-	token, err := h.authService.Login(c.Request.Context(), req.Email, req.Password)
+	tokens, err := h.authService.Login(c.Request.Context(), req.Email, req.Password)
 	if errors.Is(err, common.InvalidCredentials) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Неверная почта или пароль"})
 		return
@@ -27,6 +27,6 @@ func (h *AuthHTTPHandler) Login(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"access_token": token})
+	writeAuthTokens(c, http.StatusOK, tokens)
 
 }
