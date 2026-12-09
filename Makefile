@@ -1,4 +1,6 @@
+ifneq ($(MAKECMDGOALS),migrate-render-up)
 include .env
+endif
 export
 
 export PROJECT_ROOT=$(shell pwd)
@@ -32,6 +34,10 @@ migrate-create:
 migrate-up:
 	@make migrate-action action=up
 
+.PHONY: migrate-render-up
+migrate-render-up:
+	docker compose -f docker-compose.render.yaml run --rm migrate
+
 migrate-down:
 	@make migrate-action action=down
 
@@ -44,3 +50,7 @@ migrate-action:
 		-path /migrations \
 		-database postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@bug-tracker-postgres:${POSTGRES_PORT}/${POSTGRES_DATABASE}?sslmode=disable \
 		$(action)
+
+.PHONY: run
+run:
+	go run ./cmd/server
