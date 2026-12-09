@@ -57,14 +57,16 @@ func (h *TicketHTTPHandler) Create(c *gin.Context) {
 
 	ticket, err := h.ticketService.CreateTicket(c.Request.Context(), projectID, authorId, input)
 
+	var fields domain.TicketFieldError
+
 	switch {
-	case errors.Is(err, common.ErrInvalidticketInput):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid ticket data"})
+	case errors.As(err, &fields):
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"fields": fields})
 		return
 	case errors.Is(err, common.ErrProjectNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "project not found"})
 		return
-	case errors.Is(err, common.ErrticketWriteForbidden):
+	case errors.Is(err, common.ErrTicketWriteForbidden):
 		c.JSON(http.StatusForbidden, gin.H{"error": "ticket creation forbidden"})
 	case err != nil:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})

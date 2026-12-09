@@ -19,5 +19,7 @@ var (
 	ErrOwnerMembershipProtected = errors.New("the owner membership cannot be changed or removed")
 	ErrInvalidTicketInput       = errors.New("Invalid tocket input")
 	ErrTicketWriteForbidden     = errors.New("dont enought rule")
+	ErrTicketTakeForbidden      = errors.New("dont enought rule")
 	ErrTicketNotFound           = errors.New("ticket not found")
+	ErrTicketStateConflict      = errors.New("ticket state changed")
 )

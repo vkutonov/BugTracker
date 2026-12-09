@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/vkutonov/BugTracker/internal/core/common"
@@ -21,6 +21,10 @@ func (s *TicketService) UpdatetTicket(
 	}
 
 	project, err := s.getProject.GetProject(ctx, ticket.ProjectID, userID)
+
+	if errors.Is(err, common.ErrProjectNotFound) {
+		return domain.TicketDetails{}, common.ErrTicketWriteForbidden
+	}
 	if err != nil {
 		return domain.TicketDetails{}, err
 	}
@@ -33,32 +37,8 @@ func (s *TicketService) UpdatetTicket(
 	input.Description = strings.TrimSpace(input.Description)
 	input.Steps = strings.TrimSpace(input.Steps)
 
-	fields := make(domain.TicketFieldError)
-	for _, field := range []struct {
-		name  string
-		value string
-		max   int
-	}{
-		{"title", input.Title, 200},
-		{"description", input.Description, 5000},
-		{"steps", input.Steps, 5000},
-	} {
-		switch {
-		case field.value == "":
-			fields[field.name] = "field is required"
-		case utf8.RuneCountInString(field.value) > field.max:
-			fields[field.name] = "field is too long"
-		}
-	}
-
-	switch input.Priority {
-	case domain.Low, domain.Medium, domain.High:
-	default:
-		fields["priority"] = "choose Low, Mediom or High"
-	}
-
-	if len(fields) > 0 {
-		return domain.TicketDetails{}, fields
+	if err := validateTicketFields(input.Title, input.Description, input.Steps, input.Priority); err != nil {
+		return domain.TicketDetails{}, err
 	}
 
 	return s.ticketRepository.UpdatetTicket(ctx, userID, ticketID, input)

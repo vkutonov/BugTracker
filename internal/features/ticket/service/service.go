@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -15,6 +16,7 @@ type TicketRepository interface {
 	DeleteTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) error
 	UpdatetTicket(ctx context.Context, userID, ticketID uuid.UUID, input domain.UpdateTicketInput) (domain.TicketDetails, error)
 	GetAuthorTicketName(ctx context.Context, authorID uuid.UUID) (string, error)
+	TakeIfOpen(ctx context.Context, userID, ticketID uuid.UUID, deadline time.Time, planningBasis string) (bool, error)
 }
 
 type GetProject interface {

@@ -14,6 +14,7 @@ type TicketService interface {
 	DeleteTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID, userID uuid.UUID) error
 	UpdatetTicket(ctx context.Context, userID, ticketID uuid.UUID, input domain.UpdateTicketInput) (domain.TicketDetails, error)
 	GetAuthorTicketName(ctx context.Context, authorID uuid.UUID) (string, error)
+	TakeTicket(ctx context.Context, userID, ticketID uuid.UUID, deadlineRaw, planningBasis string) (domain.TicketDetails, error)
 }
 
 type TicketHTTPHandler struct {

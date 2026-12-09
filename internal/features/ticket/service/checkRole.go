@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 
 	"github.com/google/uuid"
 	"github.com/vkutonov/BugTracker/internal/core/common"
@@ -21,6 +22,21 @@ func (s *TicketService) checkTicketWriteAccess(
 		return nil
 	}
 
-	return common.ErrticketWriteForbidden
+	return common.ErrTicketWriteForbidden
 }
 
+func (s *TicketService) checkTicketTake(ctx context.Context, projectID, userID uuid.UUID) error {
+	project, err := s.getProject.GetProject(ctx, projectID, userID)
+	if errors.Is(err, common.ErrProjectNotFound) {
+		return common.ErrTicketTakeForbidden
+	}
+	if err != nil {
+		return err
+	}
+
+	if project.Role == domain.Owner || project.Role == domain.Developer {
+		return nil
+	}
+
+	return common.ErrTicketTakeForbidden
+}

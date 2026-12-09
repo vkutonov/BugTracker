@@ -8,10 +8,10 @@ import (
 )
 
 type TicketRequest struct {
-	Title       string                `json:"title" binding:"required,max=200"`
-	Description string                `json:"description" binding:"max=5000"`
-	Steps       string                `json:"steps" binding:"max=5000"`
-	Priority    domain.TicketPriority `json:"priority" binding:"required"`
+	Title       string                `json:"title"`
+	Description string                `json:"description"`
+	Steps       string                `json:"steps"`
+	Priority    domain.TicketPriority `json:"priority"`
 }
 
 type UserResponse struct {
@@ -127,4 +127,9 @@ func toTicketDetailRepsonse(ticket domain.TicketDetails) *TicketDetailResponse {
 	}
 
 	return response
+}
+
+type TakeTicketRequest struct {
+	Deadline      string `json:"deadline"`
+	PlanningBasis string `json:"planning_basis"`
 }

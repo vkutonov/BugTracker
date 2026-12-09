@@ -26,7 +26,7 @@ func (r *TicketRepository) DeleteTicket(
 	}
 
 	if tag.RowsAffected() == 0 {
-		return common.ErrticketNotFound
+		return common.ErrTicketNotFound
 	}
 
 	return nil
