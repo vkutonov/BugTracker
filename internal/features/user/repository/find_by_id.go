@@ -10,7 +10,7 @@ import (
 	"github.com/vkutonov/BugTracker/internal/core/domain"
 )
 
-func (r *UserRepository) FindByID(ctx context.Context, userID uuid.UUID) (domain.UserView, error) {
+func (r *UserRepository) FindByID(ctx context.Context, userID uuid.UUID) (*domain.UserView, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOpTimeout())
 	defer cancel()
 
@@ -29,12 +29,12 @@ func (r *UserRepository) FindByID(ctx context.Context, userID uuid.UUID) (domain
 	).Scan(&userView.ID, &userView.Name, &userView.Email)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.UserView{}, common.ErrUserNotFound
+		return nil, common.ErrUserNotFound
 	}
 
 	if err != nil {
-		return domain.UserView{}, err
+		return nil, err
 	}
 
-	return userView, nil
+	return &userView, nil
 }

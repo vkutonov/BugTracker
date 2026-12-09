@@ -18,10 +18,12 @@ func (h *AuthHTTPHandler) Me(c *gin.Context) {
 	user, err := h.authService.FindByID(c.Request.Context(), userID)
 	if errors.Is(err, common.ErrUserNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+		return
 	}
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		return
 	}
 
 	c.JSON(http.StatusOK, user)
