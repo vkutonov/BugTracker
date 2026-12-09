@@ -31,6 +31,18 @@ func NewHTTPServer(cfg Config, middlewares ...gin.HandlerFunc) *HTTPServer {
 		gin.Recovery(),
 	)
 
+	r.Static("/css", "./web/css")
+	r.Static("/js", "./web/js")
+
+	r.StaticFile("/", "./web/index.html")
+	r.StaticFile("/index.html", "./web/index.html")
+	r.StaticFile("/dashboard.html", "./web/dashboard.html")
+	r.StaticFile("/kanban.html", "./web/kanban.html")
+	r.StaticFile("/requests.html", "./web/requests.html")
+	r.StaticFile("/settings.html", "./web/settings.html")
+	r.StaticFile("/ticket-form.html", "./web/ticket-form.html")
+	r.StaticFile("/ticket.html", "./web/ticket.html")
+
 	api := r.Group("/api/v1")
 	public := api.Group("")
 	protected := api.Group("")

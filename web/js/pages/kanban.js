@@ -1,6 +1,9 @@
+
 const user = requireUser();
 const data = loadData();
-const project = requireProject(data, getParam("project"));
+const projectId = getParam("project");
+let project;
+let members;
 
 const priorityFilter = document.getElementById("priority-filter");
 const assigneeFilter = document.getElementById("assignee-filter");
@@ -13,14 +16,14 @@ function fillHeader() {
   document.getElementById("project-name").textContent = project.name;
   document.getElementById("project-description").textContent = project.description;
   document.getElementById("create-link").href = `ticket-form.html?project=${project.id}`;
-  document.getElementById("settings-link").href = `settings.html?project=${project.id}`;
+  
+  const role = project.role ?? getUserRole(project, user);
+  const settingsLink = document.getElementById("settings-link");
+  settingsLink.href = `settings.html?project=${projectId}`;
+  settingsLink.hidden = role !== "Owner";
 
-  if (getUserRole(project, user) !== "Owner") {
-    document.getElementById("settings-link").hidden = true;
-  }
-
-  project.members.forEach(member => {
-    assigneeFilter.innerHTML += `<option>${escapeHtml(member.name)}</option>`;
+  members.forEach(member => {
+    assigneeFilter.add(new Option(member.name))
   });
 }
 
@@ -65,8 +68,29 @@ function renderBoard() {
   document.getElementById("tickets-count").textContent = `${tickets.length} tickets`;
 }
 
-priorityFilter.addEventListener("change", renderBoard);
-assigneeFilter.addEventListener("change", renderBoard);
+async function initKanban() {
+  const demoProject = findProject(data, projectId);
 
-fillHeader();
-renderBoard();
+  try {
+    if (demoProject) {
+      project = demoProject;
+      members = demoProject.members;
+    } else {
+      const path = `/projects/${projectId}`;
+      const options = { token: user.token };
+
+      project = await apiRequest(path, options);
+      members = await apiRequest(`${path}/members`, options);
+    }
+
+    fillHeader();
+    renderBoard();
+
+    priorityFilter.addEventListener("change", renderBoard);
+    assigneeFilter.addEventListener("change", renderBoard);
+  } catch (error) {
+    document.getElementById("kanban").textContent = error.message;
+  }
+}
+
+initKanban();

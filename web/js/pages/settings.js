@@ -1,6 +1,26 @@
-const user = requireUser();
-const data = loadData();
-const project = requireProject(data, getParam("project"));
+const projectId = getParam("project");
+const options = { token: user.token };
+let project;
+
+async function loadSettings () {
+  const path = `/projects/${projectId}`;
+
+  try {
+    project = await apiRequest(path, options);
+
+    if (project.role !== "Owner") {
+      window.location.href = `/kanban.html?project=${project.id}`;
+      return;
+    }
+
+    project.members = await apiRequest(`${path}/members`, options);
+    project.requests = await apiRequest(`${path}/join-request`, options);
+    render();
+  } catch (error) {
+    document.getElementById("breadcrumbs").textContent = error.message;
+  }
+
+}
 
 if (getUserRole(project, user) !== "Owner") {
   window.location.href = `kanban.html?project=${project.id}`;
@@ -32,14 +52,18 @@ function memberRow(member, index) {
   `;
 }
 
-function requestRow(request, index) {
+function requestRow(request) {
+  const date = new Date(request.created_at).toLocaleDateString();
+
   return `
     <div class="list-item">
-      <h3>${escapeHtml(request.name)}</h3>
-      <p class="muted">Requested ${request.date}</p>
+      <h3>${escapeHtml(request.applicant_name)}</h3>
+      <p class="muted">Requested ${date}</p>
       <div class="row" style="justify-content: flex-start; margin-top: 8px">
-        <button class="btn btn-small btn-danger" onclick="rejectRequest(${index})">Reject</button>
-        <button class="btn btn-small btn-success" onclick="approveRequest(${index})">Approve</button>
+        <button class="btn btn-small btn-danger"
+                onclick="rejectRequest('${request.id}')">Reject</button>
+        <button class="btn btn-small btn-success"
+                onclick="approveRequest('${request.id}')">Approve</button>
       </div>
     </div>
   `;
@@ -78,15 +102,31 @@ function removeMember(index) {
   update();
 }
 
-function approveRequest(index) {
-  const request = project.requests.splice(index, 1)[0];
-  project.members.push({ name: request.name, role: "Developer" });
-  update();
+async function approveRequest(getElementById) {
+  try {
+    await apiRequest(`/join-requests/${id}/approve`, {
+      method: "POST",
+      token: user.token,
+      body: { role: "Developer" },
+    });
+
+    await loadSettings();
+  } catch (error) {
+    alert(error.message)
+  }
 }
 
-function rejectRequest(index) {
-  project.requests.splice(index, 1);
-  update();
+async function rejectRequest(id) {
+  try {
+    await apiRequest(`/join-requests/${id}/reject`, {
+      method: "POST",
+      token: user.token,
+    });
+
+    await loadSettings();
+  } catch (error) {
+    alert(error.message);
+  }
 }
 
 document.getElementById("details-form").addEventListener("submit", event => {
@@ -120,4 +160,4 @@ document.getElementById("delete-confirm").addEventListener("click", () => {
   window.location.href = "dashboard.html";
 });
 
-render();
+loadSettings();

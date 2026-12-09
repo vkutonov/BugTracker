@@ -1,3 +1,4 @@
+
 const user = requireUser();
 const data = loadData();
 
@@ -14,11 +15,11 @@ function projectCard(project) {
     <div class="card project-card">
       <h3>
         ${escapeHtml(project.name)}
-        <span class="badge badge-role">${getUserRole(project, user)}</span>
+        <span class="badge badge-role">${escapeHtml(project.role)}</span>
       </h3>
       <p class="muted">${escapeHtml(project.description)}</p>
       <p class="muted meta">
-        ${countOpenTickets(project.id)} open tickets · ${project.members.length} members
+        Project code: ${escapeHtml(project.code)}
       </p>
       <div class="footer">
         <span class="muted">Project ID: ${project.id}</span>
@@ -28,10 +29,19 @@ function projectCard(project) {
   `;
 }
 
-function renderProjects() {
-  const projects = getUserProjects(data, user);
-  document.getElementById("projects").innerHTML = projects.map(projectCard).join("");
-  document.getElementById("projects-count").textContent = `${projects.length} projects`;
+async function renderProjects() {
+
+  const list = document.getElementById("projects")
+  try {
+    const projects = await apiRequest("/projects", { token: user.token });
+      
+    list.innerHTML = projects.map(projectCard).join("");
+    document.getElementById("projects-count").textContent = `${projects.length} projects`;
+
+  } catch (error) {
+    list.textContent = error.message;
+  }
+  
 }
 
 function makeProjectId(name) {
@@ -49,30 +59,27 @@ document.getElementById("create-open").addEventListener("click", () => {
   createDialog.showModal();
 });
 
-createForm.addEventListener("submit", event => {
+createForm.addEventListener("submit", async event => {
   event.preventDefault();
   clearErrors(createForm);
 
+  const code = document.getElementById("project-code").value.trim();
   const name = document.getElementById("project-name").value.trim();
   const description = document.getElementById("project-description").value.trim();
 
-  if (!name) {
-    showError("project-name-error", "Enter a project name.");
-    return;
+  try {
+    await apiRequest("/projects", {
+      method: "POST",
+      token: user.token,
+      body: { code, name, description },
+    });
+    
+    createDialog.close();
+    await renderProjects();
+  } catch (error) {
+    showError("project-name-error", error.message);
   }
 
-  const project = {
-    id: makeProjectId(name),
-    name,
-    description,
-    owner: user.name,
-    members: [{ name: user.name, role: "Owner" }],
-    requests: []
-  };
-
-  data.projects.push(project);
-  saveData(data);
-  window.location.href = `kanban.html?project=${project.id}`;
 });
 
 const joinDialog = document.getElementById("join-dialog");
@@ -84,34 +91,23 @@ document.getElementById("join-open").addEventListener("click", () => {
   joinDialog.showModal();
 });
 
-joinForm.addEventListener("submit", event => {
+joinForm.addEventListener("submit", async event => {
   event.preventDefault();
   clearErrors(joinForm);
 
-  const id = document.getElementById("join-id").value.trim().toUpperCase();
-  const project = findProject(data, id);
+  const code = document.getElementById("join-id").value.trim();
 
-  if (!id) {
-    showError("join-error", "Enter a Project ID.");
-    return;
-  }
-  if (data.myRequests.some(request => request.projectId === id)) {
-    showError("join-error", "A request is already pending for this project.");
-    return;
-  }
-  if (!project) {
-    showError("join-error", "No project found with this ID.");
-    return;
-  }
-  if (getUserRole(project, user)) {
-    showError("join-error", "You are already a member of this project.");
-    return;
-  }
+  try {
+    await apiRequest("/join-requests", {
+      method: "POST",
+      token: user.token,
+      body: { code },
+    });
 
-  project.requests.push({ name: user.name, date: today() });
-  data.myRequests.push({ projectId: id, projectName: project.name, sent: today() });
-  saveData(data);
-  window.location.href = "requests.html";
+    window.location.href = "/requests.html";
+  } catch (error) {
+    showError("join-error", error.message)
+  }
 });
 
 renderProjects();
