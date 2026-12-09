@@ -16,7 +16,7 @@ func (h *AuthHTTPHandler) Register(c *gin.Context) {
 		return
 	}
 
-	token, err := h.authService.Register(c.Request.Context(), req.Name, req.Email, req.Password)
+	tokens, err := h.authService.Register(c.Request.Context(), req.Name, req.Email, req.Password)
 	if errors.Is(err, common.ErrEmailTaken) {
 		c.JSON(http.StatusConflict, gin.H{"errors": "Данная почта уже зарегистрирована"})
 		return
@@ -27,5 +27,5 @@ func (h *AuthHTTPHandler) Register(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{"access_token": token})
+	writeAuthTokens(c, http.StatusCreated, tokens)
 }

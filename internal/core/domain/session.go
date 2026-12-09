@@ -7,8 +7,14 @@ import (
 )
 
 type Session struct {
-	id        uuid.UUID
-	tokenHash string
-	userID    uuid.UUID
-	expiresAt time.Time
+	ID        uuid.UUID
+	TokenHash string
+	UserID    uuid.UUID
+	ExpiresAt time.Time
+}
+
+type AuthTokens struct {
+	AccessToken      string
+	RefreshToken     string
+	RefreshExpiresAt time.Time
 }
