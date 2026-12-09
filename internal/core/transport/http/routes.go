@@ -27,5 +27,8 @@ func (s *HTTPServer) RegisterRoutes(h Handlers) {
 	h.auth.RegisterRoutes(s.public.Group("/auth"))
 	h.project.RegisterRoutes(s.protected.Group("/projects"))
 	h.membership.RegisterRoutes(s.protected)
-	h.ticket.RegisterRoutes(s.protected.Group("/projects/:id/tickets"))
+	h.ticket.RegisterRoutes(
+		s.protected.Group("/projects/:id/tickets"),
+		s.protected.Group("/tickets"),
+	)
 }

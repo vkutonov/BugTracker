@@ -88,3 +88,21 @@ type TicketWithPeople struct {
 	AuthorName   string
 	AssigneeName *string
 }
+
+type TicketDetails struct {
+	TicketWithPeople
+	AuthorRole *MembershipRole
+}
+
+type UpdateTicketInput struct {
+	Title       string
+	Description string
+	Steps       string
+	Priority    TicketPriority
+}
+
+type TicketFieldError map[string]string
+
+func (TicketFieldError) Error() string {
+	return "invalid ticket fields"
+}

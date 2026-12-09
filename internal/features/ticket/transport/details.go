@@ -22,14 +22,8 @@ import (
 // @Failure 404 {object} map[string]string "Проект или Тикет не найден"
 // @Router /projects/{id}/tickets/{ticketID} [get]
 func (h *TicketHTTPHandler) Details(c *gin.Context) {
-	projectID, err := uuid.Parse(c.Param("id"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "get project id from path"})
-		return
-	}
-
 	ticketID, err := uuid.Parse(c.Param("ticketID"))
-	if err != nil {
+	if err != nil || ticketID == uuid.Nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "get ticket id from path"})
 		return
 	}
@@ -39,27 +33,30 @@ func (h *TicketHTTPHandler) Details(c *gin.Context) {
 		return
 	}
 
-	ticket, err := h.ticketService.TicketDetails(c.Request.Context(), ticketID, projectID, userID)
+	ticket, err := h.ticketService.TicketDetails(c.Request.Context(), ticketID, userID)
 	switch {
-	case errors.Is(err, common.ErrProjectNotFound):
-		c.JSON(http.StatusNotFound, gin.H{"error": "project not found"})
-		return
-	case errors.Is(err, common.ErrticketNotFound):
+	case errors.Is(err, common.ErrProjectNotFound), errors.Is(err, common.ErrTicketNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "ticket not found"})
 		return
 	case err != nil:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		return
+	default:
+		author := UserResponse{
+			ID:   ticket.AuthorId,
+			Name: ticket.AuthorName,
+			Role: ticket.AuthorRole,
+		}
+
+		response := DomainToDTO(author, ticket.Ticket)
+
+		if ticket.AssignedId != nil && ticket.AssigneeName != nil {
+			response.Assignee = &UserResponse{
+				ID:   *ticket.AssignedId,
+				Name: *ticket.AssigneeName,
+			}
+		}
+
+		c.JSON(http.StatusOK, response)
 	}
-
-	authorName, err := h.ticketService.GetAuthorTicketName(c.Request.Context(), ticket.AuthorId)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	author := UserResponse{ID: ticket.AuthorId, Name: authorName}
-	response := DomainToDTO(author, ticket)
-	c.JSON(http.StatusOK, response)
-
 }

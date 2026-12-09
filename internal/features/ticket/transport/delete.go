@@ -45,11 +45,11 @@ func (h *TicketHTTPHandler) DeleteTicket(c *gin.Context) {
 	err = h.ticketService.DeleteTicket(c.Request.Context(), projectID, ticketID, userID)
 
 	switch {
-	case errors.Is(err, common.ErrticketWriteForbidden):
+	case errors.Is(err, common.ErrTicketWriteForbidden):
 		c.JSON(http.StatusForbidden, gin.H{"error": "ticket deletion forbidden"})
 	case errors.Is(err, common.ErrProjectNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "project not found"})
-	case errors.Is(err, common.ErrticketNotFound):
+	case errors.Is(err, common.ErrTicketNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": "ticket not found"})
 	case err != nil:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})

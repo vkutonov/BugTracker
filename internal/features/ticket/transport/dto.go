@@ -15,8 +15,9 @@ type TicketRequest struct {
 }
 
 type UserResponse struct {
-	ID   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
+	ID   uuid.UUID              `json:"id"`
+	Name string                 `json:"name"`
+	Role *domain.MembershipRole `json:"role,omitempty"`
 }
 
 func NewAuthorResponse(id uuid.UUID, name string) *UserResponse {
@@ -31,6 +32,7 @@ type TicketDetailResponse struct {
 	Version       int64                 `json:"version"`
 	ProjectID     uuid.UUID             `json:"project_id"`
 	Author        UserResponse          `json:"author"`
+	Assignee      *UserResponse         `json:"assignee,omitempty"`
 	Number        int                   `json:"number"`
 	Title         string                `json:"title"`
 	Desc          string                `json:"description"`
@@ -96,6 +98,32 @@ func DomainToReponseTickets(tickets []domain.TicketWithPeople) []TicketListItemR
 			}
 		}
 		response = append(response, item)
+	}
+
+	return response
+}
+
+type UpdateticketRequest struct {
+	Title       string                `json:"title"`
+	Description string                `json:"description"`
+	Steps       string                `json:"steps"`
+	Priority    domain.TicketPriority `json:"priority"`
+}
+
+func toTicketDetailRepsonse(ticket domain.TicketDetails) *TicketDetailResponse {
+	author := UserResponse{
+		ID:   ticket.AuthorId,
+		Name: ticket.AuthorName,
+		Role: ticket.AuthorRole,
+	}
+
+	response := DomainToDTO(author, ticket.Ticket)
+
+	if ticket.AssignedId != nil && ticket.AssigneeName != nil {
+		response.Assignee = &UserResponse{
+			ID:   *ticket.AssignedId,
+			Name: *ticket.AssigneeName,
+		}
 	}
 
 	return response

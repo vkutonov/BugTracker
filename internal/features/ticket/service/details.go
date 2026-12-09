@@ -10,14 +10,17 @@ import (
 func (s *TicketService) TicketDetails(
 	ctx context.Context,
 	ticketID uuid.UUID,
-	projectID uuid.UUID,
 	userID uuid.UUID,
-) (domain.Ticket, error) {
+) (domain.TicketDetails, error) {
 
-	_, err := s.getProject.GetProject(ctx, projectID, userID)
+	ticket, err := s.ticketRepository.Details(ctx, ticketID)
 	if err != nil {
-		return domain.Ticket{}, err
+		return domain.TicketDetails{}, err
 	}
 
-	return s.ticketRepository.Details(ctx, projectID, ticketID)
+	if _, err := s.getProject.GetProject(ctx, ticket.ProjectID, userID); err != nil {
+		return domain.TicketDetails{}, err
+	}
+
+	return ticket, nil
 }

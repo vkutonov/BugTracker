@@ -10,10 +10,10 @@ import (
 
 type TicketRepository interface {
 	GetTickets(ctx context.Context, projectID uuid.UUID, priority *domain.TicketPriority, assigneeID *uuid.UUID) ([]domain.TicketWithPeople, error)
-	Details(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
+	Details(ctx context.Context, ticketID uuid.UUID) (domain.TicketDetails, error)
 	Create(ctx context.Context, projectID uuid.UUID, authorID uuid.UUID, ticket *domain.Ticket) (domain.Ticket, error)
 	DeleteTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) error
-	UpdatetTicket(ctx context.Context, projectID uuid.UUID, ticketID uuid.UUID) (domain.Ticket, error)
+	UpdatetTicket(ctx context.Context, userID, ticketID uuid.UUID, input domain.UpdateTicketInput) (domain.TicketDetails, error)
 	GetAuthorTicketName(ctx context.Context, authorID uuid.UUID) (string, error)
 }
 
