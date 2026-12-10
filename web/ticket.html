@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BugTrack · Ticket</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <header class="header" id="header"></header>
+
+  <div class="app">
+    <nav class="sidebar" id="sidebar"></nav>
+
+    <main class="content">
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+      <p id="ticket-message" role="status"></p>
+      <div class="page-head">
+        <div>
+          <h1 id="ticket-title"></h1>
+          <p class="muted" id="ticket-meta"></p>
+        </div>
+        <a class="btn" id="back-link">Back to Kanban</a>
+      </div>
+
+      <div class="grid-main" id="ticket-content" hidden>
+        <div>
+          <div class="card">
+            <h2>Description</h2>
+            <p id="ticket-description"></p>
+            <h3 style="margin-top: 16px">Steps to reproduce</h3>
+            <ol class="steps" id="ticket-steps"></ol>
+          </div>
+          <div class="card">
+            <h2>Fix history</h2>
+            <div id="ticket-attempts"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Status</h2>
+          <span class="badge badge-status" id="ticket-status"></span>
+          <div class="info-label">Priority</div>
+          <div id="ticket-priority"></div>
+          <div class="info-label">Author</div>
+          <div id="ticket-author"></div>
+          <div class="info-label">Assignee</div>
+          <div id="ticket-assignee"></div>
+          <div class="info-label">Created</div>
+          <div id="ticket-created"></div>
+          <div class="info-label">Deadline</div>
+          <div id="ticket-deadline"></div>
+          <div class="info-label">Planning basis</div>
+          <div id="ticket-planning-basis"></div>
+          <div class="actions" id="ticket-actions"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="ticket-action-dialog" aria-labelledby="ticket-action-title">
+    <h2 id="ticket-action-title"></h2>
+    <form id="ticket-action-form">
+      <div class="field" data-action-field="deadline" hidden>
+        <label for="action-deadline">Deadline</label>
+        <input id="action-deadline" name="deadline" type="date" required disabled>
+      </div>
+      <div class="field" data-action-field="planning_basis" hidden>
+        <label for="action-planning-basis">Planning basis</label>
+        <input id="action-planning-basis" name="planning_basis" required disabled>
+      </div>
+      <div class="field" data-action-field="description" hidden>
+        <label for="action-description">Fix description</label>
+        <textarea id="action-description" name="description" required disabled></textarea>
+      </div>
+      <div class="field" data-action-field="release" hidden>
+        <label for="action-release">Release</label>
+        <input id="action-release" name="release" required disabled>
+      </div>
+      <div class="field" data-action-field="links" hidden>
+        <label for="action-links">Commit or merge request links (one per line)</label>
+        <textarea id="action-links" name="links" required disabled></textarea>
+      </div>
+      <div class="field" data-action-field="comment" hidden>
+        <label for="action-comment">Comment (optional)</label>
+        <textarea id="action-comment" name="comment" disabled></textarea>
+      </div>
+      <div class="field" data-action-field="text" hidden>
+        <label for="action-text">What still needs to be fixed?</label>
+        <textarea id="action-text" name="text" required disabled></textarea>
+      </div>
+      <p class="error" id="ticket-action-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" class="btn" id="ticket-action-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="ticket-action-submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/pages/ticket-actions.js"></script>
+  <script src="js/pages/ticket.js"></script>
+</body>
+</html>

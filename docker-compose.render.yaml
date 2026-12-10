@@ -1,0 +1,13 @@
+services:
+  migrate:
+    image: migrate/migrate:v4.20.1
+    env_file:
+      - path: .env.render
+        format: raw
+    volumes:
+      - ./migrations:/migrations:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        exec migrate -path /migrations \
+          -database "$${RENDER_DATABASE_URL:?Set RENDER_DATABASE_URL in .env.render}" up

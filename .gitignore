@@ -28,7 +28,8 @@ go.work.sum
 
 # env file
 .env
-
+.env.render
+!*.env.example
 # Editor/IDE
 # .idea/
 # .vscode/
