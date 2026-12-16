@@ -11,7 +11,6 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 	_ "github.com/vkutonov/BugTracker/docs"
-	"github.com/vkutonov/BugTracker/web"
 )
 
 type HTTPServer struct {
@@ -27,24 +26,14 @@ func NewHTTPServer(cfg Config, middlewares ...gin.HandlerFunc) *HTTPServer {
 
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
+	r.GET("/healthz", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok"})
+	})
+
 	r.Use(
 		gin.Logger(),
 		gin.Recovery(),
 	)
-
-	files := gin.WrapH(http.FileServer(http.FS(web.Files)))
-	static := func(c *gin.Context) {
-		c.Header("Cache-Control", "no-cache")
-		files(c)
-	}
-
-	for _, path := range []string{
-		"/", "/index.html", "/dashboard.html", "/kanban.html",
-		"/requests.html", "/settings.html", "/ticket-form.html", "/ticket.html",
-		"/css/*filepath", "/js/*filepath",
-	} {
-		r.Match([]string{http.MethodGet, http.MethodHead}, path, static)
-	}
 
 	api := r.Group("/api/v1")
 	public := api.Group("")

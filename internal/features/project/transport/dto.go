@@ -8,7 +8,7 @@ import (
 )
 
 type createRequest struct {
-	Code        string `json:"code" binding:"required,max=100"`
+	Code        string `json:"code" binding:"required,min=3,max=10"`
 	Name        string `json:"name" binding:"required,max=100"`
 	Description string `json:"description" binding:"required,max=1000"`
 }
