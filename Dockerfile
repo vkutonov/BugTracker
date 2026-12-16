@@ -14,7 +14,6 @@ FROM alpine:3.24
 WORKDIR /app
 
 COPY --from=builder /bug-tracker ./bug-tracker
-COPY web/ ./web/
 
 EXPOSE 8080
 
