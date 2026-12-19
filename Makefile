@@ -48,7 +48,7 @@ migrate-action:
 	fi; \
 	docker compose run --rm bug-tracker-migrate \
 		-path /migrations \
-		-database postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@bug-tracker-postgres:${POSTGRES_PORT}/${POSTGRES_DATABASE}?sslmode=disable \
+		-database postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@bug-tracker-postgres:${POSTGRES_PORT}/${POSTGRES_DATABASE}?sslmode=disable&search_path=public \
 		$(action)
 
 .PHONY: run

@@ -15,5 +15,5 @@ services:
       - "-path"
       - "/migrations"
       - "-database"
-      - "postgres://bug-tracker-postgres:5432/${POSTGRES_DATABASE}?sslmode=disable"
+      - "postgres://bug-tracker-postgres:5432/${POSTGRES_DATABASE}?sslmode=disable&search_path=public"
       - "up"
