@@ -7,7 +7,12 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 go build -mod=readonly -o /bug-tracker ./cmd/server
+# -tags=nomsgpack отключает ненужную тяжелую зависимость Gin
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build \
+    -tags=nomsgpack \
+    -mod=readonly \
+    -o /bug-tracker ./cmd/server
 
 FROM alpine:3.24
 

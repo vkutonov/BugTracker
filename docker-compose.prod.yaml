@@ -1,0 +1,19 @@
+services:
+  bug-tracker-app:
+    build: !reset null
+    image: ghcr.io/vkutonov/bugtracker-app:${IMAGE_TAG:?IMAGE_TAG is required}
+  
+  bug-tracker-nginx:
+    build: !reset null
+    image: ghcr.io/vkutonov/bugtracker-nginx:${IMAGE_TAG:?IMAGE_TAG is required}
+
+  bug-tracker-migrate:
+    environment:
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    command:
+      - "-path"
+      - "/migrations"
+      - "-database"
+      - "postgres://bug-tracker-postgres:5432/${POSTGRES_DATABASE}?sslmode=disable"
+      - "up"

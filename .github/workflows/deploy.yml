@@ -1,0 +1,153 @@
+name: BugTracker CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  BACKEND_IMAGE: ghcr.io/vkutonov/bugtracker-app
+  NGINX_IMAGE: ghcr.io/vkutonov/bugtracker-nginx
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      
+      - name: Download dependencies
+        run: go mod download
+      
+      - name: Run go vet
+        run: go vet -tags=nomsgpack ./...
+      
+      - name: Run tests
+        run: go test -tags=nomsgpack -v ./...
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Login to GHCR
+        if: github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login "$REGISTRY" \
+            -u "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Build backend image
+        run: |
+          docker build \
+            -t "$BACKEND_IMAGE:$GITHUB_SHA"\
+            -t "$BACKEND_IMAGE:latest" \
+            .
+      
+      - name: Build nginx image
+        run: |
+          docker build \
+          -f deploy/nginx/Dockerfile \
+          -t "$NGINX_IMAGE:$GITHUB_SHA" \
+          -t "$NGINX_IMAGE:latest" \
+          .
+
+      - name: Push backend image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          docker push "$BACKEND_IMAGE:$GITHUB_SHA"
+          docker push "$BACKEND_IMAGE:latest"
+      
+      - name: Push nginx image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          docker push "$NGINX_IMAGE:$GITHUB_SHA"
+          docker push "$NGINX_IMAGE:latest"
+
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+
+    permissions:
+      contents: read
+
+    concurrency:
+      group: production
+
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Configure SSH
+        env: 
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+        
+      - name: Upload deployment files
+        run: |
+          scp docker-compose.yaml docker-compose.prod.yaml \
+            "$VPS_USER@$VPS_HOST:~/bugtracker/"
+
+          scp -r migrations \
+            "$VPS_USER@$VPS_HOST:~/bugtracker/"
+      
+      - name: Deploy application
+        run: |
+          ssh "$VPS_USER@$VPS_HOST" "bash -s -- '$GITHUB_SHA'" << 'EOF'
+            set -e
+
+            cd ~/bugtracker
+
+            export IMAGE_TAG="$1"
+            export COMPOSE_PROJECT_NAME=bugtracker
+            export COMPOSE_FILE=docker-compose.yaml:docker-compose.prod.yaml
+
+            docker compose config -q
+
+            docker compose pull bug-tracker-app bug-tracker-nginx
+
+            docker compose up -d --wait bug-tracker-postgres
+
+            docker compose run --rm bug-tracker-migrate
+
+            docker compose up -d --no-build --wait --wait-timeout 180
+
+          EOF
