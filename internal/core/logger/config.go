@@ -32,7 +32,7 @@ func NewConfig() (Config, error) {
 func NewConfigMust() Config {
 	cfg, err := NewConfig()
 	if err != nil {
-		err = fmt.Errorf("failet to get config:%w", err)
+		err = fmt.Errorf("failed to get config:%w", err)
 		panic(err)
 	}
 

@@ -7,25 +7,42 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/vkutonov/BugTracker/internal/core/auth"
 	"github.com/vkutonov/BugTracker/internal/core/common"
+	"github.com/vkutonov/BugTracker/internal/core/logger"
+	"go.uber.org/zap"
 )
 
 func JwtAuthMiddleware(m *auth.Manager) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.Request.Header.Get("Authorization")
-		t := strings.Split(authHeader, " ")
-		if len(t) == 2 {
-			token := t[1]
-			claims, err := m.ParseToken(token)
-			if err != nil {
-				c.JSON(http.StatusUnauthorized, common.ErrUnauthorized)
-				c.Abort()
-				return
-			}
-			c.Set("x-user-id", claims.UserID)
-			c.Next()
+		parts := strings.Fields(c.GetHeader("Authorization"))
+
+		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+			c.AbortWithStatusJSON(
+				http.StatusUnauthorized,
+				gin.H{"error": common.ErrUnauthorized.Error()},
+			)
 			return
 		}
-		c.JSON(http.StatusUnauthorized, common.ErrUnauthorized)
-		c.Abort()
+
+		claims, err := m.ParseToken(parts[1])
+		if err != nil || claims.UserID == "" {
+			c.AbortWithStatusJSON(
+				http.StatusUnauthorized,
+				gin.H{"error": common.ErrUnauthorized.Error()},
+			)
+			return
+		}
+
+		c.Set("x-user-id", claims.UserID)
+
+		ctx := c.Request.Context()
+
+		log := logger.FromContext(ctx).With(
+			zap.String("user_id", claims.UserID),
+		)
+
+		ctx = logger.ToContext(ctx, log)
+		c.Request = c.Request.WithContext(ctx)
+
+		c.Next()
 	}
 }

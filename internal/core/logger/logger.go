@@ -25,7 +25,7 @@ func NewLogger(cfg Config) (*Logger, error) {
 		return nil, fmt.Errorf("parse log level:%w", err)
 	}
 
-	consoleCore, err := NewConsoleCore(cfg.Environment, level)
+	consoleCore, err := newConsoleCore(cfg.Environment, level)
 	if err != nil {
 		return nil, err
 	}
@@ -53,8 +53,8 @@ func NewLogger(cfg Config) (*Logger, error) {
 	)
 
 	log = log.With(
-		zap.String("serice", "bugtracker"),
-		zap.String("enirovment", cfg.Environment),
+		zap.String("service", "bugtracker"),
+		zap.String("enironment", cfg.Environment),
 	)
 
 	return &Logger{
@@ -63,13 +63,13 @@ func NewLogger(cfg Config) (*Logger, error) {
 	}, nil
 }
 
-func NewConsoleCore(
-	enirovment string,
+func newConsoleCore(
+	enironment string,
 	level zapcore.LevelEnabler,
 ) (zapcore.Core, error) {
 	var encoder zapcore.Encoder
 
-	switch enirovment {
+	switch enironment {
 	case "development":
 		cfg := zap.NewDevelopmentEncoderConfig()
 
@@ -88,7 +88,7 @@ func NewConsoleCore(
 	default:
 		return nil, fmt.Errorf(
 			"unknown logger environment: %s",
-			enirovment,
+			enironment,
 		)
 	}
 
@@ -109,13 +109,13 @@ func newFileCore(
 		return nil, nil, fmt.Errorf("invalid log rotation settings")
 	}
 
-	if err := os.Mkdir(cfg.Folder, 0700); err != nil {
+	if err := os.MkdirAll(cfg.Folder, 0700); err != nil {
 		return nil, nil, fmt.Errorf("create log folder:%w", err)
 	}
 
 	writer := &lumberjack.Logger{
 		Filename:   filepath.Join(cfg.Folder, "bugtracker.log"),
-		MaxSize:    cfg.MaxAge,
+		MaxSize:    cfg.MaxSize,
 		MaxBackups: cfg.MaxBackups,
 		MaxAge:     cfg.MaxAge,
 		Compress:   cfg.Compress,

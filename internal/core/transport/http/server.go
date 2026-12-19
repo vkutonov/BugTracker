@@ -11,6 +11,8 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 	_ "github.com/vkutonov/BugTracker/docs"
+	"github.com/vkutonov/BugTracker/internal/core/transport/http/middleware"
+	"go.uber.org/zap"
 )
 
 type HTTPServer struct {
@@ -20,20 +22,20 @@ type HTTPServer struct {
 	protected  *gin.RouterGroup
 }
 
-func NewHTTPServer(cfg Config, middlewares ...gin.HandlerFunc) *HTTPServer {
+func NewHTTPServer(cfg Config, log *zap.Logger, middlewares ...gin.HandlerFunc) *HTTPServer {
 	gin.SetMode(cfg.Mode)
 	r := gin.New()
+
+	r.Use(
+		middleware.RequestLogger(log),
+		gin.Recovery(),
+	)
 
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	r.GET("/healthz", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
-
-	r.Use(
-		gin.Logger(),
-		gin.Recovery(),
-	)
 
 	api := r.Group("/api/v1")
 	public := api.Group("")
